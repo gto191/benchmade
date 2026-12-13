@@ -4,5 +4,6 @@ window.FB_CONFIG = {
   projectId: "tos-benchmade",
   storageBucket: "tos-benchmade.firebasestorage.app",
   messagingSenderId: "76910712758",
-  appId: "1:76910712758:web:2ca4fc1999214f15a05317"
+  appId: "1:76910712758:web:2ca4fc1999214f15a05317",
+  measurementId: "G-RMTQFMMT8L"
 };
