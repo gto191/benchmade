@@ -245,7 +245,7 @@ const fillCU=()=>{$("cl").innerHTML=CU.map(c=>`<option value="${esc(c[0])}">${es
 const bn=b=>BRN[b]||b;
 const resOf=(s,ex)=>R.filter(r=>!r.cx&&r.sku===s&&r.id!==ex).reduce((a,r)=>a+(+r.qty||0),0);
 $("fBr").innerHTML=BR.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("");
-$("fb").innerHTML=`<option value="">ทุกสาขา</option>`+BR.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("");
+$("fb").innerHTML=`<option value="">ทุกสาขา</option>`+BR.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("");if(window.MGBR)$("fb").value=window.MGBR;
 try{const w=localStorage.getItem("bm-who"),b=localStorage.getItem("bm-br");if(w)$("fW").value=w;if(b){$("fBr").value=b;$("fb").value=b}}catch(e){}
 
 function kpi(){const t=P.reduce((a,p)=>a+p.q,0),r=AR().reduce((a,x)=>a+(+x.qty||0),0);$("kPl").textContent=AR().filter(x=>x.plat==="ใช่").reduce((a,x)=>a+(+x.qty||0),0);
@@ -382,7 +382,7 @@ if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="กดอีกครั�
 t.disabled=true;try{await db.doc("managers/"+em).delete();$("mgrM").textContent="ลบสิทธิ์แล้ว คนนี้จองไม่ได้แล้ว"}catch(x){t.disabled=false;$("mgrM").textContent="ลบไม่ได้ ลองใหม่"}});
 function regChk(){}
 let _dl0=null;(async()=>{let ed=false,u=null,cw=null;try{u=await window.claude?.use("user");ed=!!(u&&await u.isOwner());cw=u?await u.can("data.write"):false;if(cw===false){RO=true;document.body.classList.add("ro");if(live){document.body.classList.remove("pub");setSt("ดูยอดได้ · ต้องการจอง แจ้งผู้จัดการร้าน","ok")}all()}else if(db!==null){document.body.classList.remove("pub")}}catch(e){}
-UO=u;if(!ed){document.body.classList.remove("boss");if(u&&u.manager&&u.manager()){const m=u.manager();try{if(!$("fW").value)$("fW").value=m.name||"";if(m.branch){$("fBr").value=m.branch;$("fb").value=m.branch}}catch(e){}}return}$("boss").hidden=false;document.body.classList.add("own");mgrStart();
+UO=u;if(!ed){document.body.classList.remove("boss");if(u&&u.manager&&u.manager()){const m=u.manager();try{if(!$("fW").value)$("fW").value=m.name||"";if(m.branch){window.MGBR=m.branch;$("fBr").value=m.branch;$("fb").value=m.branch;list()}}catch(e){}}return}$("boss").hidden=false;document.body.classList.add("own");mgrStart();
 try{dl=await window.claude?.use("downloads")}catch(e){dl=null}if(dl)$("xl").hidden=false})();
 $("xl").addEventListener("click",async()=>{if(!dl||$("boss").hidden)return;const b=$("xl"),t0=b.textContent;b.disabled=true;
 const d=new Date(),pad=n=>String(n).padStart(2,"0"),fn=`จอง-Benchmade_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`;
