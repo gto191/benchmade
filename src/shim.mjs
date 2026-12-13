@@ -54,7 +54,7 @@ let resolveUser; const userReady = new Promise((r) => (resolveUser = r));
 let first = true;
 onAuthStateChanged(auth, async (u) => {
   if (!first) { location.reload(); return; }
-  first = false; resolveUser(u);
+  first = false; window.__fbEmail = (u && u.email) || ""; resolveUser(u);
 });
 
 let mgrDoc = null;

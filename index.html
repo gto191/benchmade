@@ -318,7 +318,7 @@ if(qty>left){$("fE").textContent=left>0?"เมื่อกี้มีสาข
 if(old){const pv=PV[editId]||{};await db.doc("resPriv/"+editId).set({...prv({...rec,by:pv.by||old.by||rec.by}),edBy:rec.by,cxBy:pv.cxBy||"",cxWhy:pv.cxWhy||""});const up={branch:rec.branch,qty:rec.qty,plat:rec.plat,edAt:Date.now()};const o2=RAW.find(r=>r.id===editId)||{};PRIV.concat(PRIV2).forEach(k=>{if(k in o2)up[k]=""});await db.doc("reservations/"+editId).update(up)}
 else{const id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await db.doc("resPriv/"+id).set(prv(rec));await db.doc("reservations/"+id).set(pub(rec))}$("fE").textContent="";
 try{localStorage.setItem("bm-who",rec.by);localStorage.setItem("bm-br",rec.branch)}catch(x){}
-$("dlg").close()}catch(x){$("fE").textContent="บันทึกไม่ได้: บัญชีนี้อาจยังไม่ได้สิทธิ์แก้ไข ลองติดต่อเจ้าของหน้า"}
+$("dlg").close()}catch(x){const c=(x&&x.code)||"",em=window.__fbEmail||"(ไม่ทราบอีเมล)";console.error(x);$("fE").textContent=c==="permission-denied"?"บันทึกไม่ได้: บัญชี "+em+" ยังไม่มีสิทธิ์จอง ให้เจ้าของเพิ่ม Gmail นี้ในโหมดหัวหน้า แล้วรีเฟรชหน้า":c==="unavailable"?"บันทึกไม่ได้: เน็ตหลุด ลองใหม่อีกครั้ง":"บันทึกไม่ได้ ("+(c||String(x&&x.message||x).slice(0,80))+") บัญชี "+em}
 $("fOk").disabled=false});
 $("tb").addEventListener("click",e=>{const eb=e.target.closest("button[data-e]");
 if(eb){const r=R.find(x=>x.id===eb.dataset.e);if(!r||!PS[r.sku])return;editId=r.id;cur=PS[r.sku];dupOk="";
