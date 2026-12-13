@@ -83,7 +83,18 @@ body.pub .kpi,body.pub .track,body.pub .meter,body.pub .nums,body.pub #tL,body.p
 section{padding-bottom:40px}
 .it img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f4f4f4;display:block;transition:transform .3s ease;cursor:zoom-in}
 .zm{overflow:hidden}
-.fh{grid-column:1/-1;font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;margin:14px 0 -2px;padding-bottom:6px;border-bottom:2px solid var(--ink)}.fh span{font-size:15px;font-weight:600;color:var(--mut);text-transform:none;letter-spacing:0}.fh:first-child{margin-top:0}
+/* compact cards v1.3 */
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(47%,200px),1fr));gap:8px}
+.it{padding:8px;gap:3px}
+.it img{aspect-ratio:1/1}
+.it h3{font-size:14px;line-height:1.25}
+.it .sku{font-size:11px;line-height:1.3}
+.web{padding:0}
+.it .spec{font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{font-size:15px;line-height:1.2}.price small{font-size:12px}
+.nums{font-size:12px}
+.it button[data-s]{min-height:38px;font-size:14px;padding:0 6px}
+.fh{grid-column:1/-1;font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;margin:10px 0 0;padding-bottom:6px;border-bottom:2px solid var(--ink)}.fh span{font-size:15px;font-weight:600;color:var(--mut);text-transform:none;letter-spacing:0}.fh:first-child{margin-top:0}
 @media(hover:hover){.zm:hover img{transform:scale(1.9)}}
 #zv{max-width:min(96vw,900px);padding:0;background:#fff;cursor:zoom-out}#zv img{display:block;width:100%;height:auto;max-height:90vh;object-fit:contain}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -159,7 +170,7 @@ body.boss #bossP{display:flex}
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.2.0</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.3.0 · <a href="https://github.com/gto191/benchmade/blob/main/CHANGELOG.md" target="_blank" rel="noopener" style="color:inherit">ดูประวัติเวอร์ชัน</a></p>
 </main>
 
 <dialog id="dlg"><form id="fm">
