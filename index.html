@@ -83,6 +83,7 @@ body.pub .kpi,body.pub .track,body.pub .meter,body.pub .nums,body.pub #tL,body.p
 section{padding-bottom:40px}
 .it img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f4f4f4;display:block;transition:transform .3s ease;cursor:zoom-in}
 .zm{overflow:hidden}
+.fh{grid-column:1/-1;font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;margin:14px 0 -2px;padding-bottom:6px;border-bottom:2px solid var(--ink)}.fh span{font-size:15px;font-weight:600;color:var(--mut);text-transform:none;letter-spacing:0}.fh:first-child{margin-top:0}
 @media(hover:hover){.zm:hover img{transform:scale(1.9)}}
 #zv{max-width:min(96vw,900px);padding:0;background:#fff;cursor:zoom-out}#zv img{display:block;width:100%;height:auto;max-height:90vh;object-fit:contain}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -158,7 +159,7 @@ body.boss #bossP{display:flex}
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.1.0</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.2.0</p>
 </main>
 
 <dialog id="dlg"><form id="fm">
@@ -257,9 +258,9 @@ try{const w=localStorage.getItem("bm-who"),b=localStorage.getItem("bm-br");if(w)
 function kpi(){const t=P.reduce((a,p)=>a+p.q,0),r=AR().reduce((a,x)=>a+(+x.qty||0),0);$("kPl").textContent=AR().filter(x=>x.plat==="ใช่").reduce((a,x)=>a+(+x.qty||0),0);
 $("kIn").textContent=t;$("kRes").textContent=r;$("kLeft").textContent=t-r;$("kN").textContent=AR().length;$("tr").style.width=Math.min(100,r/t*100)+"%"}
 function grid(){const q=$("q").value.trim().toLowerCase(),f=$("fl").value;
-$("grid").innerHTML=P.filter(p=>{const r=resOf(p.s);if(curFam&&fam(p)!==curFam)return false;if(q&&!(p.n+" "+p.s).toLowerCase().includes(q))return false;if(f==="left"&&p.q-r<=0)return false;if(f==="res"&&!r)return false;return true}).map(p=>{const r=resOf(p.s),l=p.q-r;
+let _pf=null;$("grid").innerHTML=P.filter(p=>{const r=resOf(p.s);if(curFam&&fam(p)!==curFam)return false;if(q&&!(p.n+" "+p.s).toLowerCase().includes(q))return false;if(f==="left"&&p.q-r<=0)return false;if(f==="res"&&!r)return false;return true}).sort((a,b)=>FAM.indexOf(fam(a))-FAM.indexOf(fam(b))).map((p,_i,_L)=>{const r=resOf(p.s),l=p.q-r;const _f=fam(p),_h=_f!==_pf?`<h2 class="fh">${esc(_f)} <span>· ${_L.filter(x=>fam(x)===_f).length} รุ่น</span></h2>`:"";_pf=_f;
 const pr=PR[p.s];
-return `<div class="it ${l<=0?"left0":""}">${NOIMG.has(p.s)?"":`<div class="zm"><img loading="lazy" alt="${esc(p.n)}" src="img/${esc(p.s)}.webp"></div>`}<h3>${esc(p.n)}</h3><div class="sku">${esc(p.s)}${WURL[fam(p)]?` · <a class="web" href="${WEB+WURL[fam(p)]+(VAR[p.s]?"?variant="+VAR[p.s]:"")}" target="_blank" rel="noopener">ดูบนเว็บร้าน ↗</a>`:""}</div>${p.sp?`<div class="spec">${esc(p.sp)}</div>`:""}${p.f?`<div class="flag">${esc(p.f)}</div>`:""}
+return _h+`<div class="it ${l<=0?"left0":""}">${NOIMG.has(p.s)?"":`<div class="zm"><img loading="lazy" alt="${esc(p.n)}" src="img/${esc(p.s)}.webp"></div>`}<h3>${esc(p.n)}</h3><div class="sku">${esc(p.s)}${WURL[fam(p)]?` · <a class="web" href="${WEB+WURL[fam(p)]+(VAR[p.s]?"?variant="+VAR[p.s]:"")}" target="_blank" rel="noopener">ดูบนเว็บร้าน ↗</a>`:""}</div>${p.sp?`<div class="spec">${esc(p.sp)}</div>`:""}${p.f?`<div class="flag">${esc(p.f)}</div>`:""}
 ${pr?`<div class="price">${pr.toLocaleString("th-TH")} บาท <small>Platinum ลด 10% = ${Math.round(pr*0.9).toLocaleString("th-TH")} บาท</small></div>`:`<div class="spec">รอยืนยันราคา</div>`}
 <div class="mgr"><input type="number" min="0" inputmode="numeric" placeholder="ราคาที่ยืนยัน (บาท)" data-pi="${esc(p.s)}" value="${pr||""}"><button class="x" data-ps="${esc(p.s)}">บันทึกราคา</button></div>
 <div class="meter"><i style="width:${Math.min(100,r/p.q*100)}%"></i></div>
