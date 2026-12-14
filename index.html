@@ -133,7 +133,7 @@ body.boss #bossP{display:flex}
 <button class="pri" id="bSave">บันทึกวันปิดจอง</button>
 <button id="bClr">ล้างวันปิดจอง</button>
 <button class="pri" id="xl" hidden>⬇ ดาวน์โหลด Excel (ทุกสาขา)</button><label>นำเข้าข้อมูลเดิม (ไฟล์ .json)<input type="file" id="imp" accept=".json,application/json"></label>
-<p class="note" style="flex-basis:100%;margin:0" id="bMsg">ใส่ราคาที่ยืนยันแล้วได้ในการ์ดแต่ละรุ่น ราคาจะโชว์เฉพาะรุ่นที่ใส่แล้วเท่านั้น (บันทึกได้เฉพาะคนที่มีสิทธิ์ Editor)</p>
+<p class="note" style="flex-basis:100%;margin:0" id="bMsg">ใส่ราคาที่ยืนยันแล้วได้ในการ์ดแต่ละรุ่น ราคาจะโชว์เฉพาะรุ่นที่ใส่แล้วเท่านั้น (บันทึกได้เฉพาะเจ้าของ)</p>
 </div>
 
 <section id="vM">
@@ -153,7 +153,7 @@ body.boss #bossP{display:flex}
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.5.0</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.5.1</p>
 </main>
 
 <dialog id="dlg"><form id="fm">
@@ -242,7 +242,7 @@ const $=id=>document.getElementById(id);
 const setSt=(t,c,tip)=>{const e=$("st");e.textContent=t;e.className=c||"";e.title=tip||""};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let RO=false,R=[],RAW=[],PV={},db=null,cur=null,delId=null,live=false,dupOk="",editId=null,delMode="";const CXS="ยกเลิกแล้ว";const stOf=r=>r.cx?CXS:(r.status||ST[0]);const AR=()=>R.filter(r=>!r.cx);const PRIV=["customer","phone","note","by"];const PRIV2=["edBy","cxBy","cxWhy"];const merge=()=>{R=RAW.map(r=>({...r,...(PV[r.id]||{})}))};const pub=o=>{const x={...o};PRIV.concat(PRIV2).forEach(k=>delete x[k]);return x};const prv=o=>Object.fromEntries(PRIV.map(k=>[k,o[k]||""]));const TAB="t"+Math.random().toString(36).slice(2,10);
-const fillCU=()=>{$("cl").innerHTML=CU.map(c=>`<option value="${esc(c[0])}">${esc(c[1])} · Platinum</option>`).join("");};
+const fillCU=()=>{$("cl").innerHTML=CU.map(c=>`<option value="${esc(c[0])}">${esc(BRN[c[1]]||c[1])} · Platinum</option>`).join("");};
 const bn=b=>BRN[b]||b;
 const dg=v=>String(v||"").replace(/\D/g,"");const MB=ph=>{const d=dg(ph);return d.length>=9?CU.find(c=>c[3]&&dg(c[2])===d):null};
 const platUI=()=>{const m=MB($("fPh").value);$("fP").value=m?"ใช่":"ไม่ใช่";const h=$("fPh2");h.textContent=m?"✓ อยู่ในทะเบียน Platinum ("+m[0]+") ได้ราคาลด 10%":"ไม่อยู่ในทะเบียน Platinum: ราคาปกติ (เลือกชื่อจากรายการ หรือใส่เบอร์ที่ลงทะเบียน)";h.style.color=m?"#173c30":"#b3261e"};
@@ -294,10 +294,10 @@ try{const id=s.dataset.st,v=s.value,now=Date.now();await db.run(async t=>{const 
 const bmsg=t=>{$("bMsg").textContent=t};
 $("grid").addEventListener("click",async e=>{const b=e.target.closest("button[data-ps]");if(!b||!db)return;e.stopPropagation();
 const s=b.dataset.ps,inp=[...document.querySelectorAll("input[data-pi]")].find(i=>i.dataset.pi===s),v=parseInt(inp.value,10);
-b.disabled=true;try{const ref=db.doc("prices/"+s.replace(/[^A-Za-z0-9-]/g,"_"));if(v>0)await ref.set({sku:s,price:v,at:Date.now()});else await ref.delete();bmsg("บันทึกราคา "+PS[s].n+" แล้ว")}catch(x){bmsg("บันทึกราคาไม่ได้: ต้องเป็น Editor ของหน้านี้")}b.disabled=false});
+b.disabled=true;try{const ref=db.doc("prices/"+s.replace(/[^A-Za-z0-9-]/g,"_"));if(v>0)await ref.set({sku:s,price:v,at:Date.now()});else await ref.delete();bmsg("บันทึกราคา "+PS[s].n+" แล้ว")}catch(x){bmsg("บันทึกราคาไม่ได้: เฉพาะบัญชีเจ้าของเท่านั้น")}b.disabled=false});
 $("bSave").addEventListener("click",async()=>{if(!db)return;const v=$("bClose").value;if(!v){bmsg("เลือกวันก่อนค่ะ");return}
-try{await db.doc("settings/main").set({closeAt:v,at:Date.now()});bmsg("บันทึกวันปิดจองแล้ว")}catch(x){bmsg("บันทึกไม่ได้: ต้องเป็น Editor ของหน้านี้")}});
-$("bClr").addEventListener("click",async()=>{if(!db)return;try{await db.doc("settings/main").set({closeAt:"",at:Date.now()});bmsg("ล้างวันปิดจองแล้ว")}catch(x){bmsg("บันทึกไม่ได้: ต้องเป็น Editor ของหน้านี้")}});
+try{await db.doc("settings/main").set({closeAt:v,at:Date.now()});bmsg("บันทึกวันปิดจองแล้ว")}catch(x){bmsg("บันทึกไม่ได้: เฉพาะบัญชีเจ้าของเท่านั้น")}});
+$("bClr").addEventListener("click",async()=>{if(!db)return;try{await db.doc("settings/main").set({closeAt:"",at:Date.now()});bmsg("ล้างวันปิดจองแล้ว")}catch(x){bmsg("บันทึกไม่ได้: เฉพาะบัญชีเจ้าของเท่านั้น")}});
 setInterval(cd,60000);$("fl").addEventListener("change",grid);
 $("fb").addEventListener("change",list);$("q2").addEventListener("input",list);
 $("grid").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;cur=PS[b.dataset.s];
