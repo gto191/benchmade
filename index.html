@@ -153,7 +153,7 @@ body.boss #bossP{display:flex}
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.0.0</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.4.0</p>
 </main>
 
 <dialog id="dlg"><form id="fm">
@@ -244,6 +244,8 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let RO=false,R=[],RAW=[],PV={},db=null,cur=null,delId=null,live=false,dupOk="",editId=null,delMode="";const CXS="ยกเลิกแล้ว";const stOf=r=>r.cx?CXS:(r.status||ST[0]);const AR=()=>R.filter(r=>!r.cx);const PRIV=["customer","phone","note","by"];const PRIV2=["edBy","cxBy","cxWhy"];const merge=()=>{R=RAW.map(r=>({...r,...(PV[r.id]||{})}))};const pub=o=>{const x={...o};PRIV.concat(PRIV2).forEach(k=>delete x[k]);return x};const prv=o=>Object.fromEntries(PRIV.map(k=>[k,o[k]||""]));const TAB="t"+Math.random().toString(36).slice(2,10);
 const fillCU=()=>{$("cl").innerHTML=CU.map(c=>`<option value="${esc(c[0])}">${esc(c[1])} · Platinum</option>`).join("");};
 const bn=b=>BRN[b]||b;
+const EM=()=>window.__fbEmail||"";const mine=r=>!window.MGBR||r.branch===window.MGBR;const actQ=r=>r&&!r.cx?(+r.qty||0):0;
+const NB=()=>"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);const SID=s=>String(s).replace(/[^A-Za-z0-9-]/g,"_");
 const resOf=(s,ex)=>R.filter(r=>!r.cx&&r.sku===s&&r.id!==ex).reduce((a,r)=>a+(+r.qty||0),0);
 $("fBr").innerHTML=BR.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("");
 $("fb").innerHTML=`<option value="">ทุกสาขา</option>`+BR.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("");if(window.MGBR)$("fb").value=window.MGBR;
@@ -264,7 +266,7 @@ function fmt(t){if(!t)return"";const d=new Date(t);return d.toLocaleDateString("
 function rows(){const b=$("fb").value,q=$("q2").value.trim().toLowerCase();
 return R.filter(r=>(curSt?stOf(r)===curSt:!r.cx)&&(!b||r.branch===b)&&(!q||[r.customer,r.phone,stOf(r),r.by,r.sku,PS[r.sku]?.n,r.note].join(" ").toLowerCase().includes(q))).sort((a,c)=>BR.indexOf(a.branch)-BR.indexOf(c.branch)||(a.at||0)-(c.at||0))}
 function list(){const L=rows();$("empty").hidden=L.length>0;
-$("tb").innerHTML=L.map(r=>`<tr class="${r.cx?"cx":""}"><td>${esc(bn(r.branch))}</td><td class="cq">${esc(PS[r.sku]?.n||r.sku)}</td><td class="cq">${esc(r.qty)}</td><td>${RO?"(ซ่อน)":esc(r.customer)}</td><td>${RO?"":esc(r.phone)}</td><td>${r.plat==="ใช่"?`<span class="pb">◆ Platinum</span>`:esc(r.plat)}</td><td>${esc(r.by)}</td><td>${esc(r.note)}${r.edBy?`<span class="ed">แก้ไขโดย ${esc(r.edBy)} ${esc(fmt(r.edAt))}</span>`:""}${r.cx?`<span class="ed">ยกเลิกโดย ${esc(r.cxBy)} ${esc(fmt(r.cxAt))}: ${esc(r.cxWhy)}</span>`:""}</td><td>${esc(fmt(r.at))}</td><td>${r.cx?`<span class="cxs">${CXS}</span>`:`<select class="sts s${Math.max(0,ST.indexOf(r.status||ST[0]))}" data-st="${esc(r.id)}" ${live?"":"disabled"} aria-label="สถานะ">${ST.map(s=>`<option ${s===(r.status||ST[0])?"selected":""}>${s}</option>`).join("")}</select>`}</td><td><div class="acts">${r.cx?"":`<button class="x" data-e="${esc(r.id)}" ${live?"":"disabled"}>แก้ไข</button><button class="x" data-d="${esc(r.id)}" ${live?"":"disabled"}>ยกเลิก</button>`}<button class="x bo" data-pd="${esc(r.id)}" ${live?"":"disabled"}>ลบถาวร</button></div></td></tr>`).join("")}
+$("tb").innerHTML=L.map(r=>`<tr class="${r.cx?"cx":""}"><td>${esc(bn(r.branch))}</td><td class="cq">${esc(PS[r.sku]?.n||r.sku)}</td><td class="cq">${esc(r.qty)}</td><td>${RO?"(ซ่อน)":esc(r.customer)}</td><td>${RO?"":esc(r.phone)}</td><td>${r.plat==="ใช่"?`<span class="pb">◆ Platinum</span>`:esc(r.plat)}</td><td>${esc(r.by)}</td><td>${esc(r.note)}${r.edBy?`<span class="ed">แก้ไขโดย ${esc(r.edBy)} ${esc(fmt(r.edAt))}</span>`:""}${r.cx?`<span class="ed">ยกเลิกโดย ${esc(r.cxBy)} ${esc(fmt(r.cxAt))}: ${esc(r.cxWhy)}</span>`:""}</td><td>${esc(fmt(r.at))}</td><td>${r.cx?`<span class="cxs">${CXS}</span>`:`<select class="sts s${Math.max(0,ST.indexOf(r.status||ST[0]))}" data-st="${esc(r.id)}" ${live&&mine(r)?"":"disabled"} aria-label="สถานะ">${ST.map(s=>`<option ${s===(r.status||ST[0])?"selected":""}>${s}</option>`).join("")}</select>`}</td><td><div class="acts">${r.cx||!mine(r)?"":`<button class="x" data-e="${esc(r.id)}" ${live?"":"disabled"}>แก้ไข</button><button class="x" data-d="${esc(r.id)}" ${live?"":"disabled"}>ยกเลิก</button>`}<button class="x bo" data-pd="${esc(r.id)}" ${live?"":"disabled"}>ลบถาวร</button></div></td></tr>`).join("")}
 function byBr(){const tot=Object.fromEntries(BR.map(b=>[b,0]));AR().forEach(r=>{if(r.branch in tot)tot[r.branch]+=+r.qty||0});
 $("brs").innerHTML=BR.map(b=>`<div><b>${tot[b]}</b>${esc(bn(b))}</div>`).join("");
 $("tb2").innerHTML=P.filter(p=>resOf(p.s)).map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.s)}</td>${BR.map(b=>`<td>${AR().filter(r=>r.sku===p.s&&r.branch===b).reduce((a,r)=>a+(+r.qty||0),0)||""}</td>`).join("")}<td><b>${resOf(p.s)}</b> / ${p.q}</td></tr>`).join("")||`<tr><td colspan="9">ยังไม่มีการจอง</td></tr>`}
@@ -285,7 +287,7 @@ $("stc").addEventListener("click",e=>{const b=e.target.closest("[data-sc]");if(!
 $("boss").addEventListener("click",()=>document.body.classList.toggle("boss"));
 $("fC").addEventListener("input",()=>{const c=CU.find(x=>x[0]===$("fC").value.trim());if(c){$("fPh").value=c[2];$("fP").value="ใช่";$("fPh").dataset.auto=c[2]}else if($("fPh").dataset.auto&&$("fPh").value===$("fPh").dataset.auto){$("fPh").value="";$("fP").value="ไม่แน่ใจ";$("fPh").dataset.auto=""}});
 $("tb").addEventListener("change",async e=>{const s=e.target.closest("select[data-st]");if(!s||!db)return;s.disabled=true;
-try{await db.doc("reservations/"+s.dataset.st).update({status:s.value,statusAt:Date.now()})}catch(x){setSt("เปลี่ยนสถานะไม่ได้ ไม่มีสิทธิ์บันทึก","bad");list()}});
+try{const id=s.dataset.st,v=s.value,now=Date.now();await db.run(async t=>{const pv=(await t.get("resPriv/"+id)).data();t.set("resPriv/"+id,{...pv,hist:[...(pv.hist||[]),{a:v,by:EM(),at:now}]});t.update("reservations/"+id,{status:v,statusAt:now})})}catch(x){setSt("เปลี่ยนสถานะไม่ได้ ไม่มีสิทธิ์บันทึก","bad");list()}});
 const bmsg=t=>{$("bMsg").textContent=t};
 $("grid").addEventListener("click",async e=>{const b=e.target.closest("button[data-ps]");if(!b||!db)return;e.stopPropagation();
 const s=b.dataset.ps,inp=[...document.querySelectorAll("input[data-pi]")].find(i=>i.dataset.pi===s),v=parseInt(inp.value,10);
@@ -311,13 +313,16 @@ if(rec.phone&&!/^[0-9+\-\s()]{9,20}$/.test(rec.phone)){$("fE").textContent="เ�
 const dup=AR().filter(r=>r.id!==editId&&r.sku===rec.sku&&String(r.customer||"").trim().toLowerCase()===rec.customer.toLowerCase());
 if(dup.length&&dupOk!==rec.sku+"|"+rec.customer){dupOk=rec.sku+"|"+rec.customer;$("fE").textContent="ลูกค้าท่านนี้จองรุ่นนี้ไว้แล้ว "+dup.reduce((a,r)=>a+(+r.qty||0),0)+" ชิ้น ("+dup.map(r=>bn(r.branch)).join(", ")+") ถ้าตั้งใจจองเพิ่ม กดบันทึกอีกครั้ง";return}
 $("fOk").disabled=true;$("fE").textContent="กำลังเช็กยอดล่าสุด…";
-try{const lk=db.doc("locks/"+cur.s.replace(/[^A-Za-z0-9-]/g,"_"));let got=false;
-for(let i=0;i<8&&!got;i++){try{got=(await lk.acquire({holder:TAB,ttlMs:10000})).acquired}catch(x){got=true}if(!got)await new Promise(r=>setTimeout(r,700+Math.random()*600))}
-if(!got){$("fE").textContent="มีสาขาอื่นกำลังจองรุ่นนี้อยู่ ลองกดบันทึกอีกครั้งค่ะ";$("fOk").disabled=false;return}
-let left=l;try{const fs=await db.collection("reservations").where("sku","==",cur.s).get();left=cur.q-fs.docs.filter(d=>d.id!==editId&&!d.data().cx).reduce((a,d)=>a+(+d.data().qty||0),0)}catch(x){}
-if(qty>left){$("fE").textContent=left>0?"เมื่อกี้มีสาขาอื่นจองไปแล้ว ตอนนี้เหลือแค่ "+left+" ชิ้น":"เมื่อกี้มีสาขาอื่นจองไปแล้ว รุ่นนี้เต็มแล้วค่ะ";$("fQ").max=Math.max(left,1);$("fOk").disabled=false;return}
-if(old){const pv=PV[editId]||{};await db.doc("resPriv/"+editId).set({...prv({...rec,by:pv.by||old.by||rec.by}),edBy:rec.by,cxBy:pv.cxBy||"",cxWhy:pv.cxWhy||""});const up={branch:rec.branch,qty:rec.qty,plat:rec.plat,edAt:Date.now()};const o2=RAW.find(r=>r.id===editId)||{};PRIV.concat(PRIV2).forEach(k=>{if(k in o2)up[k]=""});await db.doc("reservations/"+editId).update(up)}
-else{const id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await db.doc("resPriv/"+id).set(prv(rec));await db.doc("reservations/"+id).set(pub(rec))}$("fE").textContent="";
+try{const sid=SID(cur.s),now=Date.now(),nonce=NB(),oldA=actQ(old),delta=qty-oldA;
+const tryBook=()=>db.run(async t=>{const st=await t.get("stock/"+sid);if(!st.exists)return{nostock:1};const S=st.data(),left=(+S.in||0)-(+S.booked||0)+oldA;if(qty>left)return{left};
+if(old){const pv=(await t.get("resPriv/"+editId)).data();t.set("resPriv/"+editId,{...pv,...prv({...rec,by:pv.by||old.by||rec.by}),edBy:rec.by,edEm:EM(),hist:[...(pv.hist||[]),{a:"แก้ไข",q:qty,by:EM(),at:now}]});
+const up={branch:rec.branch,qty:rec.qty,plat:rec.plat,edAt:now};const o2=RAW.find(r=>r.id===editId)||{};PRIV.concat(PRIV2).forEach(k=>{if(k in o2)up[k]=""});if(delta){up.nonce=nonce;t.update("stock/"+sid,{booked:(+S.booked||0)+delta,last:editId,nonce,at:now})}t.update("reservations/"+editId,up)}
+else{const id="r"+now.toString(36)+Math.random().toString(36).slice(2,7);t.set("resPriv/"+id,{...prv(rec),byEm:EM(),hist:[{a:"จอง",q:qty,by:EM(),at:now}]});t.set("reservations/"+id,{...pub(rec),nonce});t.update("stock/"+sid,{booked:(+S.booked||0)+qty,last:id,nonce,at:now})}
+return{ok:1}});
+let out;for(let k=0;k<2;k++){try{out=await tryBook();break}catch(x){if(k||(x&&x.code)!=="permission-denied")throw x;const sd=await db.doc("stock/"+sid).get();const S=sd.exists?sd.data():{};const lf=(+S.in||0)-(+S.booked||0)+oldA;if(qty>lf){out={left:lf};break}}}
+if(out.nostock){$("fE").textContent="ระบบยังไม่พร้อม: ให้เจ้าของเปิดเว็บ 1 ครั้งเพื่อตั้งยอดตั้งต้น";$("fOk").disabled=false;return}
+if(out.left!=null){const left=out.left;$("fE").textContent=left>0?"เมื่อกี้มีสาขาอื่นจองไปแล้ว ตอนนี้เหลือแค่ "+left+" ชิ้น":"เมื่อกี้มีสาขาอื่นจองไปแล้ว รุ่นนี้เต็มแล้วค่ะ";$("fQ").max=Math.max(left,1);$("fOk").disabled=false;return}
+$("fE").textContent="";
 try{localStorage.setItem("bm-who",rec.by);localStorage.setItem("bm-br",rec.branch)}catch(x){}
 $("dlg").close()}catch(x){const c=(x&&x.code)||"",em=window.__fbEmail||"(ไม่ทราบอีเมล)";console.error(x);$("fE").textContent=c==="permission-denied"?"บันทึกไม่ได้: บัญชี "+em+" ยังไม่มีสิทธิ์จอง ให้เจ้าของเพิ่ม Gmail นี้ในโหมดหัวหน้า แล้วรีเฟรชหน้า":c==="unavailable"?"บันทึกไม่ได้: เน็ตหลุด ลองใหม่อีกครั้ง":"บันทึกไม่ได้ ("+(c||String(x&&x.message||x).slice(0,80))+") บัญชี "+em}
 $("fOk").disabled=false});
@@ -334,8 +339,8 @@ $("dX").addEventListener("click",()=>$("dDel").close());
 $("dIn").addEventListener("input",()=>{$("dE").textContent=""});
 $("fmD").addEventListener("submit",async e=>{e.preventDefault();if(!db||!delId)return;
 if(delMode!=="purge"){const by=$("dBy").value.trim(),why=$("dWhy").value.trim();if(!by||!why){$("dE").textContent="กรอกชื่อคนยกเลิกและเหตุผลก่อนค่ะ";return}
-try{const pv=PV[delId]||{};await db.doc("resPriv/"+delId).set({...pv,cxBy:by,cxWhy:why});await db.doc("reservations/"+delId).update({cx:true,cxAt:Date.now()});try{localStorage.setItem("bm-who",by)}catch(x){}$("dDel").close()}catch(x){$("dE").textContent="ยกเลิกไม่ได้: บัญชีนี้อาจยังไม่ได้สิทธิ์แก้ไข"}return}
-try{await db.doc("reservations/"+delId).delete();try{await db.doc("resPriv/"+delId).delete()}catch(x){}$("dDel").close()}catch(x){$("dE").textContent="ลบไม่ได้: บัญชีนี้อาจยังไม่ได้สิทธิ์แก้ไข"}});
+try{const id=delId,r0=RAW.find(r=>r.id===id),now=Date.now(),nonce=NB();await db.run(async t=>{const cur0=(await t.get("reservations/"+id)).data();const pv=(await t.get("resPriv/"+id)).data();const q=actQ(cur0),sid=SID(cur0.sku),st=q?((await t.get("stock/"+sid)).data()||{}):null;t.set("resPriv/"+id,{...pv,cxBy:by,cxWhy:why,cxEm:EM(),hist:[...(pv.hist||[]),{a:"ยกเลิก",by:EM(),at:now}]});const up={cx:true,cxAt:now};if(q){up.nonce=nonce;t.update("stock/"+sid,{booked:Math.max(0,(+st.booked||0)-q),last:id,nonce,at:now})}t.update("reservations/"+id,up)});try{localStorage.setItem("bm-who",by)}catch(x){}$("dDel").close()}catch(x){$("dE").textContent="ยกเลิกไม่ได้: บัญชีนี้อาจยังไม่ได้สิทธิ์แก้ไข"}return}
+try{const id=delId,now=Date.now();await db.run(async t=>{const c0=(await t.get("reservations/"+id)).data();const q=actQ(c0);let st=null;if(q)st=(await t.get("stock/"+SID(c0.sku))).data();if(q&&st)t.update("stock/"+SID(c0.sku),{booked:Math.max(0,(+st.booked||0)-q),at:now});t.del("reservations/"+id);t.del("resPriv/"+id)});$("dDel").close()}catch(x){$("dE").textContent="ลบไม่ได้: บัญชีนี้อาจยังไม่ได้สิทธิ์แก้ไข"}});
 $("cp").addEventListener("click",async()=>{const t=rows().map(r=>[bn(r.branch),PS[r.sku]?.n||r.sku,r.sku,r.qty,r.customer,r.phone||"",r.plat,r.by,r.note+(r.cx?" [ยกเลิกโดย "+(r.cxBy||"")+": "+(r.cxWhy||"")+"]":""),stOf(r)].join("\t")).join("\n");
 try{await navigator.clipboard.writeText("สาขา\tรุ่น\tSKU\tจำนวน\tลูกค้า\tเบอร์\tPlatinum\tผู้บันทึก\tหมายเหตุ\tสถานะ\n"+t);$("cp").textContent="คัดลอกแล้ว"}catch(x){$("cp").textContent="คัดลอกไม่ได้"}setTimeout(()=>$("cp").textContent="คัดลอกรายการ",2000)});
 const XL=(()=>{const te=new TextEncoder();
@@ -375,6 +380,9 @@ let dl=null,UO=null,STF={},INV={};
 const dbReady=()=>new Promise(r=>{const t=setInterval(()=>{if(db&&live){clearInterval(t);r()}},300)});
 function mgrDraw(){const by={};let n=0;Object.entries(STF).forEach(([em,x])=>{if(x&&x.branch)(by[x.branch]=by[x.branch]||[]).push([em,x])});
 $("mgrL").innerHTML=BR.map(b=>{const L=by[b]||[];if(L.some(([,x])=>x.lastSeen))n++;const rows=L.map(([em,x])=>`<div class="mr">${x.lastSeen?`<span class="g">✓ เข้าแล้ว: ${esc(x.name||em)}</span>`:`<span class="y">เพิ่มแล้ว รอเข้า: ${esc(x.name||em)}</span>`}<button type="button" class="mb x" data-unv="${esc(em)}">ลบสิทธิ์</button></div>`).join("");return `<li><b>${esc(bn(b))}</b><div style="flex:1">${rows||`<span class="n">ยังไม่มีผู้จัดการ</span>`}</div></li>`}).join("");$("mgrN").textContent=n+"/"+BR.length}
+async function stockSync(){await dbReady();for(let i=0;i<40&&!live;i++)await new Promise(r=>setTimeout(r,250));if(!live)return;let n=0;
+for(const p of P){const b=R.filter(r=>!r.cx&&r.sku===p.s).reduce((a,r)=>a+(+r.qty||0),0);try{const d=await db.doc("stock/"+SID(p.s)).get();const x=d.exists?d.data():null;if(!x||+x.in!==p.q||+x.booked!==b){await db.doc("stock/"+SID(p.s)).set({in:p.q,booked:b,at:Date.now()});n++}}catch(e){}}
+if(n)bmsg("ตั้งยอดตั้งต้นของ "+n+" รุ่นแล้ว (ระบบกันจองเกิน)")}
 async function mgrStart(){$("mB").innerHTML=BR.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("");mgrDraw();await dbReady();db.collection("managers").onSnapshot(s=>{STF={};s.docs.forEach(d=>{STF[d.id]=d.data()});mgrDraw()},()=>{})}
 $("mgrF").addEventListener("submit",async e=>{e.preventDefault();const em=$("mE").value.trim().toLowerCase(),nm=$("mN").value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||!nm){$("mgrM").textContent="ใส่ Gmail และชื่อให้ครบ";return}
 try{await db.doc("managers/"+em).set({branch:$("mB").value,name:nm,at:Date.now()});$("mE").value="";$("mN").value="";$("mgrM").textContent=""}catch(x){$("mgrM").textContent="เพิ่มไม่ได้ ลองใหม่"}});
@@ -383,7 +391,7 @@ if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="กดอีกครั�
 t.disabled=true;try{await db.doc("managers/"+em).delete();$("mgrM").textContent="ลบสิทธิ์แล้ว คนนี้จองไม่ได้แล้ว"}catch(x){t.disabled=false;$("mgrM").textContent="ลบไม่ได้ ลองใหม่"}});
 function regChk(){}
 let _dl0=null;(async()=>{let ed=false,u=null,cw=null;try{u=await window.claude?.use("user");ed=!!(u&&await u.isOwner());cw=u?await u.can("data.write"):false;if(cw===false){RO=true;document.body.classList.add("ro");if(live){document.body.classList.remove("pub");setSt("ดูยอดได้ · ต้องการจอง แจ้งผู้จัดการร้าน","ok")}all()}else if(db!==null){document.body.classList.remove("pub")}}catch(e){}
-UO=u;if(!ed){document.body.classList.remove("boss");if(u&&u.manager&&u.manager()){const m=u.manager();try{if(!$("fW").value)$("fW").value=m.name||"";if(m.branch){window.MGBR=m.branch;$("fBr").value=m.branch;$("fb").value=m.branch;list()}}catch(e){}}return}$("boss").hidden=false;document.body.classList.add("own");mgrStart();
+UO=u;if(!ed){document.body.classList.remove("boss");if(u&&u.manager&&u.manager()){const m=u.manager();try{if(!$("fW").value)$("fW").value=m.name||"";if(m.branch){window.MGBR=m.branch;$("fBr").value=m.branch;$("fBr").disabled=true;$("fb").value=m.branch;list()}}catch(e){}}return}$("boss").hidden=false;document.body.classList.add("own");mgrStart();stockSync();
 try{dl=await window.claude?.use("downloads")}catch(e){dl=null}if(dl)$("xl").hidden=false})();
 $("xl").addEventListener("click",async()=>{if(!dl||$("boss").hidden)return;const b=$("xl"),t0=b.textContent;b.disabled=true;
 const d=new Date(),pad=n=>String(n).padStart(2,"0"),fn=`จอง-Benchmade_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`;

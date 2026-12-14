@@ -48,7 +48,14 @@ function makeCol(path, cons = []) {
     where: (f, op, v) => makeCol(path, [...cons, where(f, op, v)]),
   };
 }
-const DB = { doc: makeDoc, collection: makeCol };
+// all-or-nothing write: fn gets get/set/update/del by path
+const run = (fn) => runTransaction(fs, (t) => fn({
+  get: async (p) => wrapDoc(await t.get(doc(fs, p))),
+  set: (p, d) => { t.set(doc(fs, p), d); },
+  update: (p, d) => { t.update(doc(fs, p), d); },
+  del: (p) => { t.delete(doc(fs, p)); },
+}));
+const DB = { doc: makeDoc, collection: makeCol, run };
 
 let resolveUser; const userReady = new Promise((r) => (resolveUser = r));
 let first = true;
