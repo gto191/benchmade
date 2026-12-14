@@ -153,7 +153,7 @@ body.boss #bossP{display:flex}
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.4.1</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.5.0</p>
 </main>
 
 <dialog id="dlg"><form id="fm">
@@ -163,7 +163,7 @@ body.boss #bossP{display:flex}
 <label>ชื่อลูกค้า (พิมพ์แล้วเลือกจากรายชื่อ Platinum ได้)<input id="fC" required maxlength="80" list="cl" autocomplete="off"></label><datalist id="cl"></datalist>
 <label>เบอร์ลูกค้า<input id="fPh" type="tel" inputmode="tel" maxlength="30" placeholder="เช่น 08x-xxx-xxxx"></label>
 <label>จำนวน<input id="fQ" type="number" min="1" value="1" required></label>
-<label>ลูกค้า Platinum?<select id="fP"><option value="ใช่">ใช่</option><option value="ไม่ใช่">ไม่ใช่</option><option value="ไม่แน่ใจ">ไม่แน่ใจ</option></select></label>
+<label>ลูกค้า Platinum? <small id="fPh2" style="font-weight:600"></small><select id="fP" disabled><option value="ใช่">ใช่</option><option value="ไม่ใช่">ไม่ใช่</option><option value="ไม่แน่ใจ">ไม่แน่ใจ</option></select></label>
 <label><span id="fWl">ผู้บันทึก (ชื่อพนักงาน)</span><input id="fW" required maxlength="60"></label>
 <label>หมายเหตุ<textarea id="fN" rows="2" maxlength="200"></textarea></label>
 <div class="err" id="fE"></div>
@@ -244,6 +244,8 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let RO=false,R=[],RAW=[],PV={},db=null,cur=null,delId=null,live=false,dupOk="",editId=null,delMode="";const CXS="ยกเลิกแล้ว";const stOf=r=>r.cx?CXS:(r.status||ST[0]);const AR=()=>R.filter(r=>!r.cx);const PRIV=["customer","phone","note","by"];const PRIV2=["edBy","cxBy","cxWhy"];const merge=()=>{R=RAW.map(r=>({...r,...(PV[r.id]||{})}))};const pub=o=>{const x={...o};PRIV.concat(PRIV2).forEach(k=>delete x[k]);return x};const prv=o=>Object.fromEntries(PRIV.map(k=>[k,o[k]||""]));const TAB="t"+Math.random().toString(36).slice(2,10);
 const fillCU=()=>{$("cl").innerHTML=CU.map(c=>`<option value="${esc(c[0])}">${esc(c[1])} · Platinum</option>`).join("");};
 const bn=b=>BRN[b]||b;
+const dg=v=>String(v||"").replace(/\D/g,"");const MB=ph=>{const d=dg(ph);return d.length>=9?CU.find(c=>c[3]&&dg(c[2])===d):null};
+const platUI=()=>{const m=MB($("fPh").value);$("fP").value=m?"ใช่":"ไม่ใช่";const h=$("fPh2");h.textContent=m?"✓ อยู่ในทะเบียน Platinum ("+m[0]+") ได้ราคาลด 10%":"ไม่อยู่ในทะเบียน Platinum: ราคาปกติ (เลือกชื่อจากรายการ หรือใส่เบอร์ที่ลงทะเบียน)";h.style.color=m?"#173c30":"#b3261e"};
 const EM=()=>window.__fbEmail||"";const mine=r=>!window.MGBR||r.branch===window.MGBR;const actQ=r=>r&&!r.cx?(+r.qty||0):0;
 const NB=()=>"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);const SID=s=>String(s).replace(/[^A-Za-z0-9-]/g,"_");
 const resOf=(s,ex)=>R.filter(r=>!r.cx&&r.sku===s&&r.id!==ex).reduce((a,r)=>a+(+r.qty||0),0);
@@ -285,7 +287,8 @@ $("q").addEventListener("input",grid);
 $("fam").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;curFam=b.dataset.f;chips();grid()});
 $("stc").addEventListener("click",e=>{const b=e.target.closest("[data-sc]");if(!b)return;curSt=b.dataset.sc;chips();list()});
 $("boss").addEventListener("click",()=>document.body.classList.toggle("boss"));
-$("fC").addEventListener("input",()=>{const c=CU.find(x=>x[0]===$("fC").value.trim());if(c){$("fPh").value=c[2];$("fP").value="ใช่";$("fPh").dataset.auto=c[2]}else if($("fPh").dataset.auto&&$("fPh").value===$("fPh").dataset.auto){$("fPh").value="";$("fP").value="ไม่แน่ใจ";$("fPh").dataset.auto=""}});
+$("fC").addEventListener("input",()=>{const c=CU.find(x=>x[0]===$("fC").value.trim());if(c){$("fPh").value=c[2];$("fPh").dataset.auto=c[2]}else if($("fPh").dataset.auto&&$("fPh").value===$("fPh").dataset.auto){$("fPh").value="";$("fPh").dataset.auto=""}platUI()});
+$("fPh").addEventListener("input",platUI);
 $("tb").addEventListener("change",async e=>{const s=e.target.closest("select[data-st]");if(!s||!db)return;s.disabled=true;
 try{const id=s.dataset.st,v=s.value,now=Date.now();await db.run(async t=>{const pv=(await t.get("resPriv/"+id)).data();t.set("resPriv/"+id,{...pv,hist:[...(pv.hist||[]),{a:v,by:EM(),at:now}]});t.update("reservations/"+id,{status:v,statusAt:now})})}catch(x){setSt("เปลี่ยนสถานะไม่ได้ ไม่มีสิทธิ์บันทึก","bad");list()}});
 const bmsg=t=>{$("bMsg").textContent=t};
@@ -299,7 +302,7 @@ setInterval(cd,60000);$("fl").addEventListener("change",grid);
 $("fb").addEventListener("change",list);$("q2").addEventListener("input",list);
 $("grid").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;cur=PS[b.dataset.s];
 editId=null;$("fWl").textContent="ผู้บันทึก (ชื่อพนักงาน)";$("fOk").textContent="บันทึกการจอง";try{const w=localStorage.getItem("bm-who");if(w&&!$("fW").value)$("fW").value=w}catch(x){}
-$("fT").textContent="จอง "+cur.n;const l=cur.q-resOf(cur.s);$("fS").textContent=cur.s+" · เหลือ "+l+" ชิ้น";$("fQ").max=l;$("fQ").value=1;$("fC").value="";$("fPh").value="";$("fP").value="ไม่แน่ใจ";$("fN").value="";$("fE").textContent="";dupOk="";$("dlg").showModal()});
+$("fT").textContent="จอง "+cur.n;const l=cur.q-resOf(cur.s);$("fS").textContent=cur.s+" · เหลือ "+l+" ชิ้น";$("fQ").max=l;$("fQ").value=1;$("fC").value="";$("fPh").value="";$("fP").value="ไม่ใช่";$("fN").value="";setTimeout(platUI,0);$("fE").textContent="";dupOk="";$("dlg").showModal()});
 $("fX").addEventListener("click",()=>$("dlg").close());
 $("fm").addEventListener("submit",async e=>{e.preventDefault();if(!db||!cur)return;
 const old=editId?R.find(r=>r.id===editId):null;if(editId&&!old){$("fE").textContent="ไม่พบรายการนี้แล้ว อาจถูกยกเลิกไปแล้ว";return}
@@ -307,7 +310,7 @@ const qty=parseInt($("fQ").value,10),l=cur.q-resOf(cur.s,editId);
 if(!(qty>=1)){$("fE").textContent="ใส่จำนวนอย่างน้อย 1";return}
 if(closed()&&(!old||qty>(+old.qty||0))){$("fE").textContent=old?"ปิดรับจองแล้ว เพิ่มจำนวนไม่ได้ (ลดหรือแก้ข้อมูลอื่นได้)":"ปิดรับจองแล้ว";return}
 if(qty>l){$("fE").textContent="เหลือแค่ "+l+" ชิ้น";return}
-const rec={sku:cur.s,branch:$("fBr").value,qty,customer:$("fC").value.trim(),phone:$("fPh").value.trim(),plat:$("fP").value,status:ST[0],by:$("fW").value.trim(),note:$("fN").value.trim(),at:Date.now()};
+const rec={sku:cur.s,branch:$("fBr").value,qty,customer:$("fC").value.trim(),phone:$("fPh").value.trim(),plat:MB($("fPh").value)?"ใช่":"ไม่ใช่",pm:(MB($("fPh").value)||[])[3]||"",status:ST[0],by:$("fW").value.trim(),note:$("fN").value.trim(),at:Date.now()};
 if(!rec.customer||!rec.by){$("fE").textContent="กรอกชื่อลูกค้าและผู้บันทึก";return}
 if(rec.phone&&!/^[0-9+\-\s()]{9,20}$/.test(rec.phone)){$("fE").textContent="เบอร์ไม่ถูกต้อง ใส่เฉพาะตัวเลข เช่น 0812345678";return}
 const dup=AR().filter(r=>r.id!==editId&&r.sku===rec.sku&&String(r.customer||"").trim().toLowerCase()===rec.customer.toLowerCase());
@@ -316,7 +319,7 @@ $("fOk").disabled=true;$("fE").textContent="กำลังเช็กยอด
 try{const sid=SID(cur.s),now=Date.now(),nonce=NB(),oldA=actQ(old),delta=qty-oldA;
 const tryBook=()=>db.run(async t=>{const st=await t.get("stock/"+sid);if(!st.exists)return{nostock:1};const S=st.data(),left=(+S.in||0)-(+S.booked||0)+oldA;if(qty>left)return{left};
 if(old){const pv=(await t.get("resPriv/"+editId)).data();t.set("resPriv/"+editId,{...pv,...prv({...rec,by:pv.by||old.by||rec.by}),edBy:rec.by,edEm:EM(),hist:[...(pv.hist||[]),{a:"แก้ไข",q:qty,by:EM(),at:now}]});
-const up={branch:rec.branch,qty:rec.qty,plat:rec.plat,edAt:now};const o2=RAW.find(r=>r.id===editId)||{};PRIV.concat(PRIV2).forEach(k=>{if(k in o2)up[k]=""});if(delta){up.nonce=nonce;t.update("stock/"+sid,{booked:(+S.booked||0)+delta,last:editId,nonce,at:now})}t.update("reservations/"+editId,up)}
+const up={branch:rec.branch,qty:rec.qty,plat:rec.plat,pm:rec.pm,edAt:now};const o2=RAW.find(r=>r.id===editId)||{};PRIV.concat(PRIV2).forEach(k=>{if(k in o2)up[k]=""});if(delta){up.nonce=nonce;t.update("stock/"+sid,{booked:(+S.booked||0)+delta,last:editId,nonce,at:now})}t.update("reservations/"+editId,up)}
 else{const id="r"+now.toString(36)+Math.random().toString(36).slice(2,7);t.set("resPriv/"+id,{...prv(rec),byEm:EM(),hist:[{a:"จอง",q:qty,by:EM(),at:now}]});t.set("reservations/"+id,{...pub(rec),nonce});t.update("stock/"+sid,{booked:(+S.booked||0)+qty,last:id,nonce,at:now})}
 return{ok:1}});
 let out;for(let k=0;k<2;k++){try{out=await tryBook();break}catch(x){if(k||(x&&x.code)!=="permission-denied")throw x;const sd=await db.doc("stock/"+sid).get();const S=sd.exists?sd.data():{};const lf=(+S.in||0)-(+S.booked||0)+oldA;if(qty>lf){out={left:lf};break}}}
@@ -329,7 +332,7 @@ $("fOk").disabled=false});
 $("tb").addEventListener("click",e=>{const eb=e.target.closest("button[data-e]");
 if(eb){const r=R.find(x=>x.id===eb.dataset.e);if(!r||!PS[r.sku])return;editId=r.id;cur=PS[r.sku];dupOk="";
 $("fT").textContent="แก้ไขรายการจอง "+cur.n;const l=cur.q-resOf(cur.s,r.id);$("fS").textContent=cur.s+" · ใส่ได้สูงสุด "+l+" ชิ้น";$("fQ").max=l;
-$("fBr").value=r.branch;$("fC").value=r.customer||"";$("fPh").value=r.phone||"";$("fPh").dataset.auto="";$("fQ").value=r.qty;$("fP").value=["ใช่","ไม่ใช่","ไม่แน่ใจ"].includes(r.plat)?r.plat:"ไม่แน่ใจ";$("fN").value=r.note||"";
+$("fBr").value=r.branch;$("fC").value=r.customer||"";$("fPh").value=r.phone||"";$("fPh").dataset.auto="";$("fQ").value=r.qty;$("fP").value=["ใช่","ไม่ใช่","ไม่แน่ใจ"].includes(r.plat)?r.plat:"ไม่แน่ใจ";setTimeout(platUI,0);$("fN").value=r.note||"";
 $("fWl").textContent="ผู้แก้ไข (ชื่อพนักงาน)";try{$("fW").value=localStorage.getItem("bm-who")||""}catch(x){$("fW").value=""}$("fOk").textContent="บันทึกการแก้ไข";$("fE").textContent="";$("dlg").showModal();return}
 const b=e.target.closest("button[data-d],button[data-pd]");if(!b)return;delMode=b.dataset.pd?"purge":"cancel";delId=b.dataset.pd||b.dataset.d;const r=R.find(x=>x.id===delId);
 $("dH").textContent=delMode==="purge"?"ลบรายการนี้ถาวร? (กู้คืนไม่ได้)":"ยกเลิกรายการจองนี้?";$("dOk").textContent=delMode==="purge"?"ลบถาวร":"ยกเลิกการจอง";$("dIn").hidden=delMode==="purge";$("dE").textContent="";$("dWhy").value="";
@@ -398,7 +401,7 @@ const d=new Date(),pad=n=>String(n).padStart(2,"0"),fn=`จอง-Benchmade_${d.
 try{await dl.save({filename:fn,data:buildXL()});b.textContent="ดาวน์โหลดแล้ว ✓"}catch(e){b.textContent=e&&e.code==="declined"?t0:"ดาวน์โหลดไม่ได้ ลองใหม่"}
 b.disabled=false;setTimeout(()=>b.textContent=t0,2500)});
 $("imp").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||!db)return;const m=$("bMsg");
-try{const J=JSON.parse(await f.text());const D=(J.docs||[]).filter(d=>d&&typeof d.path==="string"&&/^(prices|settings|reservations|resPriv|platinum)\/[A-Za-z0-9_-]+$/.test(d.path)&&d.data&&typeof d.data==="object");let k=0;
+try{const J=JSON.parse(await f.text());const D=(J.docs||[]).filter(d=>d&&typeof d.path==="string"&&/^(prices|settings|reservations|resPriv|platinum|members)\/[A-Za-z0-9_-]+$/.test(d.path)&&d.data&&typeof d.data==="object");let k=0;
 for(const d of D){await db.doc(d.path).set(d.data);k++;m.textContent="กำลังนำเข้า "+k+"/"+D.length}m.textContent="นำเข้าเสร็จ "+k+" รายการ"}catch(x){m.textContent="นำเข้าไม่ได้: ไฟล์ไม่ถูกต้องหรือไม่มีสิทธิ์"}e.target.value=""});
 window.fbAuth&&fbAuth.ready.then(u=>{if(u){$("lgU").textContent="เข้าสู่ระบบ: "+(u.email||"");$("lgt").hidden=false}});
 $("lg").addEventListener("click",()=>window.fbAuth&&fbAuth.signIn());$("lgO").addEventListener("click",()=>window.fbAuth&&fbAuth.signOut());
@@ -410,7 +413,7 @@ if(!RO)db.collection("resPriv").onSnapshot(s=>{PV={};s.docs.forEach(d=>{PV[d.id]
 db.collection("reservations").onSnapshot(s=>{clearTimeout(to);live=true;RAW=s.docs.map(d=>({id:d.id,...d.data()}));merge();document.body.classList.remove("pub");setSt(RO?"ดูยอดได้ · ต้องการจอง แจ้งผู้จัดการร้าน":"พร้อมจอง · ยอดอัปเดตเอง","ok","ยอดจองของทุกสาขาจะเปลี่ยนบนหน้าจอเองทันที ไม่ต้องรีเฟรช");all()},
 e=>{clearTimeout(to);setSt("โหลดรายการจองไม่ได้ กดรีเฟรชหน้า","bad")});
 db.collection("prices").onSnapshot(s=>{PR={};s.docs.forEach(d=>{const x=d.data();if(x.sku&&+x.price>0)PR[x.sku]=+x.price});grid()},()=>{});
-db.doc("platinum/list").onSnapshot(s=>{const it=s.exists?(s.data().items||[]):[];CU=it.map(x=>[String(x.n||""),String(x.b||""),String(x.p||"")]);fillCU()},()=>{});
+db.doc("platinum/list").onSnapshot(s=>{const it=s.exists?(s.data().items||[]):[];CU=it.map(x=>[String(x.n||""),String(x.b||""),String(x.p||""),String(x.m||"")]);fillCU()},()=>{});
 db.doc("settings/main").onSnapshot(s=>{SET=s.exists?s.data():{};cd();grid()},()=>{})})();
 }
 </script>
