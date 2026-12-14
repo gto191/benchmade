@@ -127,7 +127,7 @@ body.boss #bossP{display:flex}
 <button id="boss" hidden>โหมดหัวหน้า</button>
 <span id="st" title="">กำลังโหลด… รอสักครู่</span><button type="button" id="lg" hidden>เข้าสู่ระบบด้วย Google</button>
 </nav>
-<div id="mgr"><h3>ผู้จัดการสาขา: เข้าแอปแล้ว <span id="mgrN">0/6</span> สาขา</h3><ul id="mgrL"></ul><p class="mm" id="mgrM"></p><form id="mgrF"><input id="mE" type="email" placeholder="Gmail ผู้จัดการ" required><select id="mB"></select><input id="mN" placeholder="ชื่อ" maxlength="60" required><button class="pri" id="mOk">เพิ่มสิทธิ์จอง</button></form><p>เพิ่ม Gmail = ให้สิทธิ์จองทันที · ✓ เข้าแล้ว = ผู้จัดการเปิดแอปแล้ว · ลบสิทธิ์ = จองไม่ได้ทันที (เห็นเฉพาะอู๋)</p></div>
+<div id="mgr"><p id="stk" style="margin:0 0 10px;font-weight:700">ระบบกันจองเกิน: กำลังตรวจ…</p><h3>ผู้จัดการสาขา: เข้าแอปแล้ว <span id="mgrN">0/6</span> สาขา</h3><ul id="mgrL"></ul><p class="mm" id="mgrM"></p><form id="mgrF"><input id="mE" type="email" placeholder="Gmail ผู้จัดการ" required><select id="mB"></select><input id="mN" placeholder="ชื่อ" maxlength="60" required><button class="pri" id="mOk">เพิ่มสิทธิ์จอง</button></form><p>เพิ่ม Gmail = ให้สิทธิ์จองทันที · ✓ เข้าแล้ว = ผู้จัดการเปิดแอปแล้ว · ลบสิทธิ์ = จองไม่ได้ทันที (เห็นเฉพาะอู๋)</p></div>
 <div id="bossP">
 <label>วันปิดรับจอง<input id="bClose" type="date"></label>
 <button class="pri" id="bSave">บันทึกวันปิดจอง</button>
@@ -153,7 +153,7 @@ body.boss #bossP{display:flex}
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.4.0</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.4.1</p>
 </main>
 
 <dialog id="dlg"><form id="fm">
@@ -380,9 +380,9 @@ let dl=null,UO=null,STF={},INV={};
 const dbReady=()=>new Promise(r=>{const t=setInterval(()=>{if(db&&live){clearInterval(t);r()}},300)});
 function mgrDraw(){const by={};let n=0;Object.entries(STF).forEach(([em,x])=>{if(x&&x.branch)(by[x.branch]=by[x.branch]||[]).push([em,x])});
 $("mgrL").innerHTML=BR.map(b=>{const L=by[b]||[];if(L.some(([,x])=>x.lastSeen))n++;const rows=L.map(([em,x])=>`<div class="mr">${x.lastSeen?`<span class="g">✓ เข้าแล้ว: ${esc(x.name||em)}</span>`:`<span class="y">เพิ่มแล้ว รอเข้า: ${esc(x.name||em)}</span>`}<button type="button" class="mb x" data-unv="${esc(em)}">ลบสิทธิ์</button></div>`).join("");return `<li><b>${esc(bn(b))}</b><div style="flex:1">${rows||`<span class="n">ยังไม่มีผู้จัดการ</span>`}</div></li>`}).join("");$("mgrN").textContent=n+"/"+BR.length}
-async function stockSync(){await dbReady();for(let i=0;i<40&&!live;i++)await new Promise(r=>setTimeout(r,250));if(!live)return;let n=0;
-for(const p of P){const b=R.filter(r=>!r.cx&&r.sku===p.s).reduce((a,r)=>a+(+r.qty||0),0);try{const d=await db.doc("stock/"+SID(p.s)).get();const x=d.exists?d.data():null;if(!x||+x.in!==p.q||+x.booked!==b){await db.doc("stock/"+SID(p.s)).set({in:p.q,booked:b,at:Date.now()});n++}}catch(e){}}
-if(n)bmsg("ตั้งยอดตั้งต้นของ "+n+" รุ่นแล้ว (ระบบกันจองเกิน)")}
+async function stockSync(){const E=$("stk"),say=(t,c)=>{E.textContent="ระบบกันจองเกิน: "+t;E.style.color=c};await dbReady();for(let i=0;i<40&&!live;i++)await new Promise(r=>setTimeout(r,250));if(!live){say("ยังโหลดยอดจองไม่ได้ ลองรีเฟรช","#b3261e");return}let n=0,ok=0,bad=0;
+for(const p of P){const b=R.filter(r=>!r.cx&&r.sku===p.s).reduce((a,r)=>a+(+r.qty||0),0);try{const d=await db.doc("stock/"+SID(p.s)).get();const x=d.exists?d.data():null;if(!x||+x.in!==p.q||+x.booked!==b){await db.doc("stock/"+SID(p.s)).set({in:p.q,booked:b,at:Date.now()});n++}ok++}catch(e){bad++}}
+if(bad)say("✗ ยังไม่พร้อม ("+bad+" รุ่นตั้งยอดไม่ได้) ให้ Publish Firestore Rules ชุด v1.4 ก่อน แล้วรีเฟรชหน้านี้","#b3261e");else say("✓ พร้อมแล้ว ครบ "+ok+" รุ่น"+(n?" (เพิ่งตั้งยอด/แก้ยอด "+n+" รุ่น)":""),"#173c30")}
 async function mgrStart(){$("mB").innerHTML=BR.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("");mgrDraw();await dbReady();db.collection("managers").onSnapshot(s=>{STF={};s.docs.forEach(d=>{STF[d.id]=d.data()});mgrDraw()},()=>{})}
 $("mgrF").addEventListener("submit",async e=>{e.preventDefault();const em=$("mE").value.trim().toLowerCase(),nm=$("mN").value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||!nm){$("mgrM").textContent="ใส่ Gmail และชื่อให้ครบ";return}
 try{await db.doc("managers/"+em).set({branch:$("mB").value,name:nm,at:Date.now()});$("mE").value="";$("mN").value="";$("mgrM").textContent=""}catch(x){$("mgrM").textContent="เพิ่มไม่ได้ ลองใหม่"}});
