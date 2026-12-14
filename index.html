@@ -101,6 +101,56 @@ body.boss #bossP{display:flex}
 .s0{color:var(--mut)}.s1{color:#1d5fa8}.s2{color:var(--amb)}.s3{color:#2e7d32}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* v1.7 dashboard look */
+:root{--bg:#fff;--soft:#eef1fb;--line:#e4e8f3;--blue:#3655d4;--grn:#3655d4;--ink:#1b2033;--mut:#6b7390;--blk:#1b2033;--rad:18px;--sh:0 1px 2px rgba(27,32,51,.04),0 8px 24px rgba(54,85,212,.08)}
+body{background:radial-gradient(1200px 600px at 10% -10%,#dfe6ff 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#efe7ff 0,transparent 55%),#f4f6fc}
+header{background:transparent;color:var(--ink);border-bottom:0;padding:26px 16px 6px}
+.plat{border-radius:999px;box-shadow:var(--sh)}
+h1{font-weight:800}
+.sub{color:var(--mut)}
+.pct{border-radius:6px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;padding:8px 0 18px}
+.kpi>div{background:rgba(255,255,255,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius:var(--rad);padding:16px 18px;box-shadow:var(--sh);transition:transform .2s}
+.kpi>div:hover{transform:translateY(-4px)}
+.kpi b{font-size:34px;color:var(--ink)}
+.kpi span{display:flex;align-items:center;gap:8px;color:var(--mut);opacity:1;margin-top:8px}
+.kpi>div::before{content:"";display:block;width:34px;height:34px;border-radius:10px;margin-bottom:10px;background:#e7ecff}
+.kpi>div:nth-child(1)::before{background:#e7ecff}.kpi>div:nth-child(2)::before{background:#fff1dc}.kpi>div:nth-child(3)::before{background:#e3f6ec}.kpi>div:nth-child(4)::before{background:#f1e9ff}
+.kpi .kp{border-left:1px solid rgba(255,255,255,.9);padding-left:18px}.kpi .kp b{color:#b56f00}.kpi .kp::before{background:linear-gradient(135deg,#e9e9ef,#b9bcc6 45%,#f4f4f7 60%,#a7abb6)}
+.track{height:10px;border-radius:999px;background:#dfe4f5;overflow:hidden;max-width:1208px;margin:0 auto}
+.track i{background:linear-gradient(90deg,#3655d4,#7a8cff);border-radius:999px}
+nav{gap:8px}
+button,input,select,textarea{border-radius:12px}
+button{border-color:var(--line);box-shadow:0 1px 2px rgba(27,32,51,.04)}
+button.on,button.pri,.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+button.pri:not(:disabled):hover{background:#2a44b3;border-color:#2a44b3}
+button:not(:disabled):hover{border-color:var(--blue)}
+input,select,textarea{border-color:var(--line);background:#fff}
+.chips button{border-radius:999px}
+.it,.br div,#mgr,#bossP,table{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.95);border-radius:var(--rad);box-shadow:var(--sh)}
+.it{padding:16px;transition:transform .2s,box-shadow .2s}
+.it:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(54,85,212,.14)}
+.it img{border-radius:12px;background:#f3f5fb}
+.meter{height:8px;border-radius:999px;background:#e6eaf6}
+.meter i{background:linear-gradient(90deg,#3655d4,#7a8cff);border-radius:999px}
+.left0 .meter i{background:linear-gradient(90deg,#f04f36,#ff8a6b)}
+.web{color:var(--blue)}
+table{overflow:hidden}
+#mgr{border:1px solid #c9d3fb}
+#bossP{border:1px dashed var(--amb)}
+#st{border-radius:999px}
+#lg{border-radius:999px;background:var(--blue)}
+.cd{border-radius:0}
+.warn{border-radius:12px}
+dialog{border-radius:20px;box-shadow:0 24px 60px rgba(27,32,51,.25)}
+.pb{border-radius:6px;background:#e7ecff;color:#2a44b3}
+#st.ok{background:#e3f6ec;color:#1d6b43}
+.kpi>div::before{display:grid;place-items:center;font-size:17px;line-height:1}
+.kpi>div:nth-child(1)::before{content:"📦"}.kpi>div:nth-child(2)::before{content:"📝"}.kpi>div:nth-child(3)::before{content:"✅"}.kpi>div:nth-child(4)::before{content:"🧾"}.kpi .kp::before{content:"◆";color:#555}
+.it img{background:#fff}#mgr li{border-radius:10px;border-color:var(--line)}
+@media(max-width:600px){.kpi{grid-template-columns:1fr 1fr;gap:10px}.kpi>div{padding:12px 14px}.kpi b{font-size:28px}.kpi .kp{grid-column:1/-1}.kpi>div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}.kpi>div::before{grid-row:span 2;margin:0;width:30px;height:30px;font-size:15px}.kpi span{margin-top:2px;font-size:13px}.kpi .kp{padding-left:14px}}
+@media(prefers-reduced-motion:reduce){.it:hover,.kpi>div:hover{transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -153,7 +203,7 @@ body.boss #bossP{display:flex}
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.6.0</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.7.0</p>
 </main>
 
 <dialog id="dlg"><form id="fm">
