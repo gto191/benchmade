@@ -120,7 +120,7 @@ input.bad{border-color:var(--red);background:#fff6f4}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="pub">
-<div id="lgt" hidden><span id="lgU"></span> <button type="button" id="lgO">ออกจากระบบ</button></div><header><div class="w">
+<div id="lgt" hidden><span id="lgU"></span> <button type="button" id="lgS">สลับบัญชี</button><button type="button" id="lgO">ออกจากระบบ</button></div><header><div class="w">
 <div class="plat">◆ PLATINUM PRE-ORDER</div>
 <h1>จอง Benchmade ล็อตแรก</h1>
 <p class="sub">สิทธิ์พิเศษลูกค้า Platinum: จองก่อนเปิดตัว <b class="pct">ลด 10%</b> · ทุกสาขาจองจากหน้านี้ ยอดอัปเดตให้ทุกคนเห็นทันที</p>
@@ -168,7 +168,7 @@ input.bad{border-color:var(--red);background:#fff6f4}
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.7.2</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.7.3</p>
 </main>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -432,7 +432,7 @@ $("imp").addEventListener("change",async e=>{const f=e.target.files&&e.target.fi
 try{const J=JSON.parse(await f.text());const D=(J.docs||[]).filter(d=>d&&typeof d.path==="string"&&/^(prices|settings|reservations|resPriv|platinum|members)\/[A-Za-z0-9_-]+$/.test(d.path)&&d.data&&typeof d.data==="object");let k=0;
 for(const d of D){await db.doc(d.path).set(d.data);k++;m.textContent="กำลังนำเข้า "+k+"/"+D.length}m.textContent="นำเข้าเสร็จ "+k+" รายการ"}catch(x){m.textContent="นำเข้าไม่ได้: ไฟล์ไม่ถูกต้องหรือไม่มีสิทธิ์"}e.target.value=""});
 window.fbAuth&&fbAuth.ready.then(u=>{if(u){$("lgU").textContent="เข้าสู่ระบบ: "+(u.email||"");$("lgt").hidden=false}});
-$("lg").addEventListener("click",()=>window.fbAuth&&fbAuth.signIn());$("lgO").addEventListener("click",()=>window.fbAuth&&fbAuth.signOut());
+$("lg").addEventListener("click",()=>window.fbAuth&&fbAuth.signIn());$("lgS").addEventListener("click",()=>window.fbAuth&&fbAuth.signIn());$("lgO").addEventListener("click",()=>window.fbAuth&&fbAuth.signOut());
 all();
 const to=setTimeout(()=>{if(!live)setSt("เชื่อมต่อไม่ได้ กดรีเฟรชหน้า","bad")},10000);
 (async()=>{try{db=await window.claude?.use("db")}catch(e){db=null}
