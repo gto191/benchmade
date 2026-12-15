@@ -104,9 +104,13 @@ body.boss #bossP{display:flex}
 button.ld{position:relative;color:transparent!important;pointer-events:none}
 button.ld::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#111;color:#fff;padding:12px 18px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.3);transition:.25s;z-index:99;pointer-events:none;max-width:calc(100% - 32px)}
-#toast.on{opacity:1;transform:translate(-50%,0)}
-input.bad,input:user-invalid,textarea:user-invalid{border-color:var(--red);background:#fff6f4}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:99;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
+#toast div{background:#111;color:#fff;padding:12px 18px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.3);opacity:0;transform:translateY(16px);transition:.25s}
+#toast div.on{opacity:1;transform:none}
+.bell{display:inline-block;margin-left:4px;transform-origin:50% 0}.bell[hidden]{display:none}.bell.ring{animation:ring 1s ease}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.bell.ring{animation:none}}
+input.bad{border-color:var(--red);background:#fff6f4}
 @media(prefers-reduced-motion:reduce){button.ld::after{animation-duration:2s}}
 .bdg{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:800;text-align:center;vertical-align:middle}.bdg[hidden]{display:none}
 .bdg.pop{animation:pop .45s ease}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
@@ -133,7 +137,7 @@ input.bad,input:user-invalid,textarea:user-invalid{border-color:var(--red);backg
 <main class="w">
 <nav>
 <button id="tM" class="on">รุ่นทั้งหมด</button>
-<button id="tL">รายการจอง<span class="bdg" id="tLb" hidden aria-label="รายการใหม่"></span></button>
+<button id="tL">รายการจอง<span class="bell" id="tLr" hidden aria-hidden="true">🔔</span><span class="bdg" id="tLb" hidden aria-label="รายการใหม่"></span></button>
 <button id="tB">สรุปตามสาขา</button>
 <button id="boss" hidden>โหมดหัวหน้า</button>
 <span id="st" title="">กำลังโหลด… รอสักครู่</span><button type="button" id="lg" hidden>เข้าสู่ระบบด้วย Google</button>
@@ -164,7 +168,7 @@ input.bad,input:user-invalid,textarea:user-invalid{border-color:var(--red);backg
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.7.0</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.7.1</p>
 </main>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -296,7 +300,7 @@ const ms=c-Date.now(),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);el.cl
 function all(){kpi();chips();cd();grid();list();byBr();badge()}
 function seen(){try{return +localStorage.getItem("bm-seen")||0}catch(x){return 0}}
 function setSeen(){try{localStorage.setItem("bm-seen",Date.now())}catch(x){}badge()}
-let bdgN=0;function badge(){if(!seen())return setSeen();const n=$("vL").hidden?AR().filter(r=>(+r.at||0)>seen()).length:0;const b=$("tLb");b.hidden=!n;b.textContent=n>99?"99+":n;if(n>bdgN){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}bdgN=n}
+let bdgN=0;function badge(){if(!seen())return setSeen();const n=$("vL").hidden?AR().filter(r=>(+r.at||0)>seen()).length:0;const b=$("tLb"),bl=$("tLr");b.hidden=bl.hidden=!n;b.textContent=n>99?"99+":n;if(n>bdgN){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");bl.classList.remove("ring");void bl.offsetWidth;bl.classList.add("ring")}bdgN=n}
 const tabs={tM:"vM",tL:"vL",tB:"vB"};
 for(const t in tabs)$(t).addEventListener("click",()=>{for(const k in tabs){$(k).classList.toggle("on",k===t);$(tabs[k]).hidden=k!==t}if(t==="tL")setSeen()});
 $("q").addEventListener("input",grid);
@@ -320,7 +324,7 @@ $("grid").addEventListener("click",e=>{const b=e.target.closest("button[data-s]"
 editId=null;$("fWl").textContent="ผู้บันทึก (ชื่อพนักงาน)";$("fOk").textContent="บันทึกการจอง";try{const w=localStorage.getItem("bm-who");if(w&&!$("fW").value)$("fW").value=w}catch(x){}
 $("fT").textContent="จอง "+cur.n;const l=cur.q-resOf(cur.s);$("fS").textContent=cur.s+" · เหลือ "+l+" ชิ้น";$("fQ").max=l;$("fQ").value=1;$("fC").value="";$("fPh").value="";$("fP").value="ไม่ใช่";$("fN").value="";$("fSz").value="";setTimeout(platUI,0);$("fE").textContent="";dupOk="";$("dlg").showModal()});
 $("fX").addEventListener("click",()=>$("dlg").close());
-function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600)}
+function toast(t){const box=$("toast"),el=document.createElement("div");el.textContent=t;box.appendChild(el);while(box.children.length>3)box.firstChild.remove();requestAnimationFrame(()=>el.classList.add("on"));setTimeout(()=>{el.classList.remove("on");setTimeout(()=>el.remove(),300)},2800)}
 function nc(){const n=$("fN").value.length,m=+$("fN").maxLength||200,c=$("fNc");c.textContent=n+"/"+m;c.classList.toggle("near",n>=m*0.85&&n<m);c.classList.toggle("full",n>=m)}
 $("fN").addEventListener("input",nc);{const d=$("dlg"),sm=d.showModal.bind(d);d.showModal=()=>{sm();nc()}}
 function busy(id,on){const b=$(id);b.disabled=!!on;b.classList.toggle("ld",!!on);b.setAttribute("aria-busy",on?"true":"false")}
