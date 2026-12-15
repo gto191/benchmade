@@ -101,8 +101,10 @@ async function use(name) {
 }
 
 window.claude = Object.freeze({ use });
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" }); // always show Google's account chooser
 window.fbAuth = Object.freeze({
-  signIn: () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => {
+  signIn: () => signInWithPopup(auth, provider).catch((e) => {
     if (e && e.code === "auth/popup-blocked") alert("เบราว์เซอร์บล็อกหน้าต่าง Login กรุณาอนุญาต pop-up แล้วลองใหม่");
   }),
   signOut: () => signOut(auth),
