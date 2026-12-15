@@ -108,6 +108,10 @@ button.ld::after{content:"";position:absolute;inset:0;margin:auto;width:18px;hei
 #toast.on{opacity:1;transform:translate(-50%,0)}
 input.bad,input:user-invalid,textarea:user-invalid{border-color:var(--red);background:#fff6f4}
 @media(prefers-reduced-motion:reduce){button.ld::after{animation-duration:2s}}
+.bdg{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:800;text-align:center;vertical-align:middle}.bdg[hidden]{display:none}
+.bdg.pop{animation:pop .45s ease}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.cnt{display:block;text-align:right;font-size:12px;color:var(--mut);font-weight:600}.cnt.near{color:var(--amb)}.cnt.full{color:var(--red)}
+@media(prefers-reduced-motion:reduce){.bdg.pop{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -129,7 +133,7 @@ input.bad,input:user-invalid,textarea:user-invalid{border-color:var(--red);backg
 <main class="w">
 <nav>
 <button id="tM" class="on">รุ่นทั้งหมด</button>
-<button id="tL">รายการจอง</button>
+<button id="tL">รายการจอง<span class="bdg" id="tLb" hidden aria-label="รายการใหม่"></span></button>
 <button id="tB">สรุปตามสาขา</button>
 <button id="boss" hidden>โหมดหัวหน้า</button>
 <span id="st" title="">กำลังโหลด… รอสักครู่</span><button type="button" id="lg" hidden>เข้าสู่ระบบด้วย Google</button>
@@ -174,7 +178,7 @@ input.bad,input:user-invalid,textarea:user-invalid{border-color:var(--red);backg
 <label>ลูกค้า Platinum? <small id="fPh2" style="font-weight:600"></small><select id="fP" disabled><option value="ใช่">ใช่</option><option value="ไม่ใช่">ไม่ใช่</option><option value="ไม่แน่ใจ">ไม่แน่ใจ</option></select></label>
 <label><span id="fWl">ผู้บันทึก (ชื่อพนักงาน)</span><input id="fW" required maxlength="60"></label>
 <label>ไซส์เสื้อ (เสื้อ ThailandOutdoor แถมลูกค้าที่จอง)<select id="fSz"><option value="">ยังไม่ระบุ</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select></label>
-<label>หมายเหตุ<textarea id="fN" rows="2" maxlength="200"></textarea></label>
+<label>หมายเหตุ<textarea id="fN" rows="2" maxlength="200"></textarea><small class="cnt" id="fNc" aria-live="polite">0/200</small></label>
 <div class="err" id="fE"></div>
 <div class="row"><button type="button" id="fX">ยกเลิก</button><button class="pri" id="fOk">บันทึกการจอง</button></div>
 </form></dialog>
@@ -289,9 +293,12 @@ function cd(){const c=closeDate(),el=$("cd");$("bClose").value=SET.closeAt||"";i
 const ds=c.toLocaleDateString("th-TH",{day:"numeric",month:"long",year:"numeric"});
 if(closed()){el.className="cd closed";el.textContent="ปิดรับจองแล้ว (วันสุดท้าย "+ds+")";return}
 const ms=c-Date.now(),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);el.className="cd";el.textContent="ปิดรับจองใน "+(dd?dd+" วัน ":"")+hh+" ชั่วโมง · วันสุดท้าย "+ds}
-function all(){kpi();chips();cd();grid();list();byBr()}
+function all(){kpi();chips();cd();grid();list();byBr();badge()}
+function seen(){try{return +localStorage.getItem("bm-seen")||0}catch(x){return 0}}
+function setSeen(){try{localStorage.setItem("bm-seen",Date.now())}catch(x){}badge()}
+let bdgN=0;function badge(){if(!seen())return setSeen();const n=$("vL").hidden?AR().filter(r=>(+r.at||0)>seen()).length:0;const b=$("tLb");b.hidden=!n;b.textContent=n>99?"99+":n;if(n>bdgN){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}bdgN=n}
 const tabs={tM:"vM",tL:"vL",tB:"vB"};
-for(const t in tabs)$(t).addEventListener("click",()=>{for(const k in tabs){$(k).classList.toggle("on",k===t);$(tabs[k]).hidden=k!==t}});
+for(const t in tabs)$(t).addEventListener("click",()=>{for(const k in tabs){$(k).classList.toggle("on",k===t);$(tabs[k]).hidden=k!==t}if(t==="tL")setSeen()});
 $("q").addEventListener("input",grid);
 $("fam").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;curFam=b.dataset.f;chips();grid()});
 $("stc").addEventListener("click",e=>{const b=e.target.closest("[data-sc]");if(!b)return;curSt=b.dataset.sc;chips();list()});
@@ -314,6 +321,8 @@ editId=null;$("fWl").textContent="ผู้บันทึก (ชื่อพ�
 $("fT").textContent="จอง "+cur.n;const l=cur.q-resOf(cur.s);$("fS").textContent=cur.s+" · เหลือ "+l+" ชิ้น";$("fQ").max=l;$("fQ").value=1;$("fC").value="";$("fPh").value="";$("fP").value="ไม่ใช่";$("fN").value="";$("fSz").value="";setTimeout(platUI,0);$("fE").textContent="";dupOk="";$("dlg").showModal()});
 $("fX").addEventListener("click",()=>$("dlg").close());
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600)}
+function nc(){const n=$("fN").value.length,m=+$("fN").maxLength||200,c=$("fNc");c.textContent=n+"/"+m;c.classList.toggle("near",n>=m*0.85&&n<m);c.classList.toggle("full",n>=m)}
+$("fN").addEventListener("input",nc);{const d=$("dlg"),sm=d.showModal.bind(d);d.showModal=()=>{sm();nc()}}
 function busy(id,on){const b=$(id);b.disabled=!!on;b.classList.toggle("ld",!!on);b.setAttribute("aria-busy",on?"true":"false")}
 const phChk=()=>{const v=$("fPh").value.trim(),bad=!!v&&!/^[0-9+\-\s()]{9,20}$/.test(v);$("fPh").classList.toggle("bad",bad);$("fPhE").textContent=bad?"เบอร์ไม่ถูกต้อง ใส่เฉพาะตัวเลข 9–10 หลัก เช่น 0812345678":""};
 $("fPh").addEventListener("blur",phChk);$("dlg").addEventListener("close",()=>{$("fPh").classList.remove("bad");$("fPhE").textContent=""});$("fPh").addEventListener("input",()=>{if($("fPh").classList.contains("bad"))phChk()});
@@ -340,7 +349,7 @@ if(out.nostock){$("fE").textContent="ระบบยังไม่พร้อ�
 if(out.left!=null){const left=out.left;$("fE").textContent=left>0?"เมื่อกี้มีสาขาอื่นจองไปแล้ว ตอนนี้เหลือแค่ "+left+" ชิ้น":"เมื่อกี้มีสาขาอื่นจองไปแล้ว รุ่นนี้เต็มแล้วค่ะ";$("fQ").max=Math.max(left,1);busy("fOk",0);return}
 $("fE").textContent="";
 try{localStorage.setItem("bm-who",rec.by);localStorage.setItem("bm-br",rec.branch)}catch(x){}
-$("dlg").close();toast(old?"✓ บันทึกการแก้ไขแล้ว":"✓ บันทึกการจองแล้ว")}catch(x){const c=(x&&x.code)||"",em=window.__fbEmail||"(ไม่ทราบอีเมล)";console.error(x);$("fE").textContent=c==="permission-denied"?"บันทึกไม่ได้: บัญชี "+em+" ยังไม่มีสิทธิ์จอง ให้เจ้าของเพิ่ม Gmail นี้ในโหมดหัวหน้า แล้วรีเฟรชหน้า":c==="unavailable"?"บันทึกไม่ได้: เน็ตหลุด ลองใหม่อีกครั้ง":"บันทึกไม่ได้ ("+(c||String(x&&x.message||x).slice(0,80))+") บัญชี "+em}
+$("dlg").close();toast(old?"✓ บันทึกการแก้ไขแล้ว":"✓ บันทึกการจองแล้ว");setSeen()}catch(x){const c=(x&&x.code)||"",em=window.__fbEmail||"(ไม่ทราบอีเมล)";console.error(x);$("fE").textContent=c==="permission-denied"?"บันทึกไม่ได้: บัญชี "+em+" ยังไม่มีสิทธิ์จอง ให้เจ้าของเพิ่ม Gmail นี้ในโหมดหัวหน้า แล้วรีเฟรชหน้า":c==="unavailable"?"บันทึกไม่ได้: เน็ตหลุด ลองใหม่อีกครั้ง":"บันทึกไม่ได้ ("+(c||String(x&&x.message||x).slice(0,80))+") บัญชี "+em}
 busy("fOk",0)});
 $("tb").addEventListener("click",e=>{const eb=e.target.closest("button[data-e]");
 if(eb){const r=R.find(x=>x.id===eb.dataset.e);if(!r||!PS[r.sku])return;editId=r.id;cur=PS[r.sku];dupOk="";
