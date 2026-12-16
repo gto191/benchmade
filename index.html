@@ -96,7 +96,7 @@ body.boss #boss{background:var(--amb);color:#111;border-color:var(--amb)}
 body.boss #bossP{display:flex}
 #bossP label{display:grid;gap:4px;font-size:14px;font-weight:600;flex:1 1 200px}
 .cd{background:var(--amb);color:#111;font-weight:700;padding:10px 16px;font-size:17px}
-.cd.closed{background:var(--red);color:#fff}
+.cd.closed{background:var(--red);color:#fff;padding:16px;text-align:center;display:grid;gap:4px}.cd.closed b{font-size:24px}.cd.closed span{font-size:15px;font-weight:600}
 .sts{min-height:36px;font-size:14px;padding:4px 6px;width:auto}
 .s0{color:var(--mut)}.s1{color:#1d5fa8}.s2{color:var(--amb)}.s3{color:#2e7d32}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -146,7 +146,7 @@ input.bad{border-color:var(--red);background:#fff6f4}
 <div id="bossP">
 <label>วันปิดรับจอง<input id="bClose" type="date"></label>
 <button class="pri" id="bSave">บันทึกวันปิดจอง</button>
-<button id="bClr">ล้างวันปิดจอง</button>
+<button id="bClr">ล้างวันปิดจอง</button><p style="flex:1 1 100%;margin:0;font-size:13px">ปิดรับจองอัตโนมัติ 16 ธ.ค. 2569 เวลา 22:00 น. (ตั้งไว้ในระบบ ถ้าจะเลื่อนต้องแก้เว็บ)</p>
 <button class="pri" id="xl" hidden>⬇ ดาวน์โหลด Excel (ทุกสาขา)</button><label>นำเข้าข้อมูลเดิม (ไฟล์ .json)<input type="file" id="imp" accept=".json,application/json"></label>
 <p class="note" style="flex-basis:100%;margin:0" id="bMsg">ใส่ราคาที่ยืนยันแล้วได้ในการ์ดแต่ละรุ่น ราคาจะโชว์เฉพาะรุ่นที่ใส่แล้วเท่านั้น (บันทึกได้เฉพาะเจ้าของ)</p>
 </div>
@@ -168,7 +168,7 @@ input.bad{border-color:var(--red);background:#fff6f4}
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.8.0</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.9.0</p>
 </main>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -291,12 +291,15 @@ $("brs").innerHTML=BR.map(b=>`<div><b>${tot[b]}</b>${esc(bn(b))}</div>`).join(""
 $("tb2").innerHTML=P.filter(p=>resOf(p.s)).map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.s)}</td>${BR.map(b=>`<td>${AR().filter(r=>r.sku===p.s&&r.branch===b).reduce((a,r)=>a+(+r.qty||0),0)||""}</td>`).join("")}<td><b>${resOf(p.s)}</b> / ${p.q}</td></tr>`).join("")||`<tr><td colspan="9">ยังไม่มีการจอง</td></tr>`}
 function chips(){$("fam").innerHTML=["",...FAM].map(f=>`<button class="${f===curFam?"on":""}" data-f="${esc(f)}">${f?esc(f)+" ("+P.filter(p=>fam(p)===f).length+")":"ทุกรุ่น"}</button>`).join("");
 $("stc").innerHTML=["",...ST,CXS].map(s=>`<button class="${s===curSt?"on":""}" data-sc="${esc(s)}">${s?esc(s)+" "+R.filter(r=>stOf(r)===s).length:"ทุกสถานะ "+AR().length}</button>`).join("")}
-function closeDate(){const v=SET.closeAt;if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;const[y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d,23,59,59)}
-function closed(){const c=closeDate();return c?Date.now()>c:false}
-function cd(){const c=closeDate(),el=$("cd");$("bClose").value=SET.closeAt||"";if(!c){el.hidden=true;return}el.hidden=false;
-const ds=c.toLocaleDateString("th-TH",{day:"numeric",month:"long",year:"numeric"});
-if(closed()){el.className="cd closed";el.textContent="ปิดรับจองแล้ว (วันสุดท้าย "+ds+")";return}
-const ms=c-Date.now(),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);el.className="cd";el.textContent="ปิดรับจองใน "+(dd?dd+" วัน ":"")+hh+" ชั่วโมง · วันสุดท้าย "+ds}
+const HARD_CLOSE=Date.UTC(2026,11,16,15,0,0);// ปิดรับจองอัตโนมัติ 16 ธ.ค. 2569 เวลา 22:00 น. (เวลาไทย)
+function closeDate(){const v=SET.closeAt;let t=null,m=/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(v||"");if(m)t=m[4]?Date.UTC(+m[1],m[2]-1,+m[3],m[4]-7,+m[5]):Date.UTC(+m[1],m[2]-1,+m[3],16,59,59);return new Date(t==null?HARD_CLOSE:Math.min(t,HARD_CLOSE))}
+function closed(){return Date.now()>=closeDate().getTime()}
+let wasClosed=null;
+function cd(){const c=closeDate(),el=$("cd"),x=closed();$("bClose").value=(SET.closeAt||"").slice(0,10);el.hidden=false;
+const ds=c.toLocaleDateString("th-TH",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Bangkok"}),ts=c.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Bangkok"});
+if(wasClosed!==null&&wasClosed!==x){grid();if(x&&!editId&&$("dlg").open)$("dlg").close()}wasClosed=x;document.body.classList.toggle("shut",x);
+if(x){el.className="cd closed";el.innerHTML="<b>ปิดรับการจองแล้ว</b><span>ปิดเมื่อ "+esc(ds)+" เวลา "+esc(ts)+" น. · ทุกบัญชีจองเพิ่มไม่ได้ ดูรายการจองได้ตามปกติ</span>";return}
+const ms=c-Date.now(),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);el.className="cd";el.textContent="ปิดรับจองใน "+(dd?dd+" วัน ":"")+(hh?hh+" ชั่วโมง ":"")+mm+" นาที · ปิด "+ds+" เวลา "+ts+" น."}
 function all(){kpi();chips();cd();grid();list();byBr();badge()}
 function seen(){try{return +localStorage.getItem("bm-seen")||0}catch(x){return 0}}
 function setSeen(){try{localStorage.setItem("bm-seen",Date.now())}catch(x){}badge()}
@@ -318,7 +321,7 @@ b.disabled=true;try{const ref=db.doc("prices/"+s.replace(/[^A-Za-z0-9-]/g,"_"));
 $("bSave").addEventListener("click",async()=>{if(!db)return;const v=$("bClose").value;if(!v){bmsg("เลือกวันก่อนค่ะ");return}
 try{await db.doc("settings/main").set({closeAt:v,at:Date.now()});bmsg("บันทึกวันปิดจองแล้ว")}catch(x){bmsg("บันทึกไม่ได้: เฉพาะบัญชีเจ้าของเท่านั้น")}});
 $("bClr").addEventListener("click",async()=>{if(!db)return;try{await db.doc("settings/main").set({closeAt:"",at:Date.now()});bmsg("ล้างวันปิดจองแล้ว")}catch(x){bmsg("บันทึกไม่ได้: เฉพาะบัญชีเจ้าของเท่านั้น")}});
-setInterval(cd,60000);$("fl").addEventListener("change",grid);$("so").addEventListener("change",grid);
+setInterval(cd,15000);$("fl").addEventListener("change",grid);$("so").addEventListener("change",grid);
 $("fb").addEventListener("change",list);$("q2").addEventListener("input",list);
 $("grid").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;cur=PS[b.dataset.s];
 editId=null;$("fWl").textContent="ผู้บันทึก (ชื่อพนักงาน)";$("fOk").textContent="บันทึกการจอง";try{const w=localStorage.getItem("bm-who");if(w&&!$("fW").value)$("fW").value=w}catch(x){}
