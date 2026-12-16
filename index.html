@@ -153,7 +153,7 @@ input.bad{border-color:var(--red);background:#fff6f4}
 
 <section id="vM">
 <div class="chips" id="fam"></div>
-<div class="bar"><input id="q" type="search" placeholder="ค้นหารุ่น สี หรือ SKU"><select id="fl"><option value="">ทุกรุ่น</option><option value="left">ยังมีของเหลือ</option><option value="res">มีคนจองแล้ว</option></select></div>
+<div class="bar"><input id="q" type="search" placeholder="ค้นหารุ่น สี หรือ SKU"><select id="fl"><option value="">ทุกรุ่น</option><option value="left">ยังมีของเหลือ</option><option value="res">มีคนจองแล้ว</option></select><select id="so" aria-label="เรียงลำดับ"><option value="">เรียง: ตามรุ่น</option><option value="pa">ราคา ต่ำ → สูง</option><option value="pd">ราคา สูง → ต่ำ</option></select></div>
 <div class="grid" id="grid"></div>
 </section>
 
@@ -168,7 +168,7 @@ input.bad{border-color:var(--red);background:#fff6f4}
 <div class="br" id="brs"></div>
 <table class="stack"><thead><tr><th>รุ่น</th><th>SKU</th><th>TOS</th><th>Ari</th><th>ตลิ่งชัน</th><th>สุขุมวิท</th><th>เชียงใหม่</th><th>TOS Online</th><th>รวม</th></tr></thead><tbody id="tb2"></tbody></table>
 </section>
-<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.7.3</p>
+<p style="text-align:center;font-size:12px;color:#8a8a8a;margin:8px 0 24px">เวอร์ชัน v1.8.0</p>
 </main>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -273,7 +273,7 @@ try{const w=localStorage.getItem("bm-who"),b=localStorage.getItem("bm-br");if(w)
 function kpi(){const t=P.reduce((a,p)=>a+p.q,0),r=AR().reduce((a,x)=>a+(+x.qty||0),0);$("kPl").textContent=AR().filter(x=>x.plat==="ใช่").reduce((a,x)=>a+(+x.qty||0),0);
 $("kIn").textContent=t;$("kRes").textContent=r;$("kLeft").textContent=t-r;$("kN").textContent=AR().length;$("tr").style.width=Math.min(100,r/t*100)+"%"}
 function grid(){const q=$("q").value.trim().toLowerCase(),f=$("fl").value;
-$("grid").innerHTML=P.filter(p=>{const r=resOf(p.s);if(curFam&&fam(p)!==curFam)return false;if(q&&!(p.n+" "+p.s).toLowerCase().includes(q))return false;if(f==="left"&&p.q-r<=0)return false;if(f==="res"&&!r)return false;return true}).map(p=>{const r=resOf(p.s),l=p.q-r;
+$("grid").innerHTML=P.filter(p=>{const r=resOf(p.s);if(curFam&&fam(p)!==curFam)return false;if(q&&!(p.n+" "+p.s).toLowerCase().includes(q))return false;if(f==="left"&&p.q-r<=0)return false;if(f==="res"&&!r)return false;return true}).sort((a,c)=>{const so=$("so").value;if(!so)return 0;const x=PR[a.s]||0,y=PR[c.s]||0;if(!x||!y)return !x-!y;return so==="pa"?x-y:y-x}).map(p=>{const r=resOf(p.s),l=p.q-r;
 const pr=PR[p.s];
 return `<div class="it ${l<=0?"left0":""}">${NOIMG.has(p.s)?"":`<img loading="lazy" alt="${esc(p.n)}" src="img/${esc(p.s)}.webp">`}<h3>${esc(p.n)}</h3><div class="sku">${esc(p.s)}${WURL[fam(p)]?` · <a class="web" href="${WEB+WURL[fam(p)]+(VAR[p.s]?"?variant="+VAR[p.s]:"")}" target="_blank" rel="noopener">ดูบนเว็บร้าน ↗</a>`:""}</div>${p.sp?`<div class="spec">${esc(p.sp)}</div>`:""}${p.f?`<div class="flag">${esc(p.f)}</div>`:""}
 ${pr?`<div class="price">${pr.toLocaleString("th-TH")} บาท <small>Platinum ลด 10% = ${Math.round(pr*0.9).toLocaleString("th-TH")} บาท</small></div>`:`<div class="spec">รอยืนยันราคา</div>`}
@@ -318,7 +318,7 @@ b.disabled=true;try{const ref=db.doc("prices/"+s.replace(/[^A-Za-z0-9-]/g,"_"));
 $("bSave").addEventListener("click",async()=>{if(!db)return;const v=$("bClose").value;if(!v){bmsg("เลือกวันก่อนค่ะ");return}
 try{await db.doc("settings/main").set({closeAt:v,at:Date.now()});bmsg("บันทึกวันปิดจองแล้ว")}catch(x){bmsg("บันทึกไม่ได้: เฉพาะบัญชีเจ้าของเท่านั้น")}});
 $("bClr").addEventListener("click",async()=>{if(!db)return;try{await db.doc("settings/main").set({closeAt:"",at:Date.now()});bmsg("ล้างวันปิดจองแล้ว")}catch(x){bmsg("บันทึกไม่ได้: เฉพาะบัญชีเจ้าของเท่านั้น")}});
-setInterval(cd,60000);$("fl").addEventListener("change",grid);
+setInterval(cd,60000);$("fl").addEventListener("change",grid);$("so").addEventListener("change",grid);
 $("fb").addEventListener("change",list);$("q2").addEventListener("input",list);
 $("grid").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;cur=PS[b.dataset.s];
 editId=null;$("fWl").textContent="ผู้บันทึก (ชื่อพนักงาน)";$("fOk").textContent="บันทึกการจอง";try{const w=localStorage.getItem("bm-who");if(w&&!$("fW").value)$("fW").value=w}catch(x){}
