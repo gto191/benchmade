@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เรดาร์ฝนสด | AuKub</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --bg:#0f172a; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --accent:#0ea5e9; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif; background:var(--bg); }
+  header { position:absolute; top:12px; left:50%; transform:translateX(-50%); z-index:1000;
+    background:var(--card); color:var(--ink); padding:8px 16px; border-radius:999px;
+    box-shadow:0 4px 16px rgba(0,0,0,.25); font-weight:700; white-space:nowrap; }
+  header span { color:var(--accent); }
+  #map { position:absolute; inset:0; }
+  .panel { position:absolute; left:50%; bottom:28px; transform:translateX(-50%); z-index:1000;
+    width:min(520px, calc(100% - 24px)); background:var(--card); color:var(--ink);
+    border-radius:16px; padding:12px 14px; box-shadow:0 6px 24px rgba(0,0,0,.3); }
+  .row { display:flex; align-items:center; gap:10px; }
+  button { border:0; border-radius:10px; padding:8px 12px; font:inherit; font-weight:700; cursor:pointer;
+    background:var(--accent); color:#fff; min-width:44px; min-height:40px; }
+  button.ghost { background:#e2e8f0; color:var(--ink); }
+  input[type=range] { flex:1; accent-color:var(--accent); }
+  #time { font-weight:700; font-variant-numeric:tabular-nums; }
+  .note { font-size:12px; color:var(--muted); margin-top:6px; }
+  .note a { color:var(--accent); }
+  #status { font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>🌧️ เรดาร์ฝนสด <span>AuKub</span></header>
+<div id="map"></div>
+
+<div class="panel">
+  <div class="row">
+    <button id="prev" class="ghost" aria-label="ภาพก่อนหน้า">◀</button>
+    <button id="play" aria-label="เล่น/หยุด">▶ เล่น</button>
+    <button id="next" class="ghost" aria-label="ภาพถัดไป">▶</button>
+    <input id="slider" type="range" min="0" max="0" value="0" aria-label="เลือกเวลา">
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:6px">
+    <div id="time">กำลังโหลด…</div>
+    <button id="me" class="ghost" style="padding:6px 10px;min-height:34px">📍 ตำแหน่งฉัน</button>
+  </div>
+  <div id="status"></div>
+  <div class="note">
+    Weather data by <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>
+    · ภาพเรดาร์ย้อนหลังประมาณ 2 ชั่วโมงล่าสุด อัปเดตทุก 10 นาที
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ===== ตั้งค่า =====
+const API_URL   = "https://api.rainviewer.com/public/weather-maps.json";
+const COLOR     = 2;   // สีมาตรฐาน (Universal Blue)
+const SMOOTH    = 1;   // ทำภาพให้เนียน
+const SNOW      = 1;   // แสดงหิมะ
+const OPACITY   = 0.7;
+const FRAME_MS  = 700; // ความเร็วตอนเล่น (มิลลิวินาที)
+const REFRESH_MS = 10 * 60 * 1000; // โหลดข้อมูลใหม่ทุก 10 นาที
+
+// ===== แผนที่ฐาน (เริ่มที่ประเทศไทย) =====
+const map = L.map("map", { zoomControl:true, minZoom:3, maxZoom:10 }).setView([13.5, 100.7], 6);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+map.attributionControl.addAttribution('Radar &copy; <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>');
+
+// ===== ตัวแปร =====
+let host = "", frames = [], layers = {}, current = -1, timer = null;
+const $ = id => document.getElementById(id);
+const slider = $("slider"), timeEl = $("time"), statusEl = $("status"), playBtn = $("play");
+
+const fmt = ts => new Date(ts * 1000).toLocaleString("th-TH", {
+  timeZone:"Asia/Bangkok", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"
+}) + " น.";
+
+function layerFor(i) {
+  const f = frames[i];
+  if (!layers[f.path]) {
+    layers[f.path] = L.tileLayer(`${host}${f.path}/256/{z}/{x}/{y}/${COLOR}/${SMOOTH}_${SNOW}.png`, {
+      tileSize:256, opacity:0, maxNativeZoom:7, maxZoom:10, zIndex:10
+    });
+  }
+  return layers[f.path];
+}
+
+function show(i) {
+  if (!frames.length) return;
+  i = (i + frames.length) % frames.length;
+  const next = layerFor(i);
+  if (!map.hasLayer(next)) map.addLayer(next);
+  next.setOpacity(OPACITY);
+  if (current >= 0 && current !== i) {
+    const old = layers[frames[current].path];
+    if (old) old.setOpacity(0);
+  }
+  current = i;
+  slider.value = i;
+  const isLatest = i === frames.length - 1;
+  timeEl.textContent = fmt(frames[i].time) + (isLatest ? " (ล่าสุด)" : "");
+  // โหลดภาพถัดไปรอไว้ เพื่อให้เล่นลื่น
+  const pre = layerFor((i + 1) % frames.length);
+  if (!map.hasLayer(pre)) map.addLayer(pre);
+}
+
+function stop() { clearInterval(timer); timer = null; playBtn.textContent = "▶ เล่น"; }
+function play() {
+  if (timer) return stop();
+  playBtn.textContent = "⏸ หยุด";
+  timer = setInterval(() => show(current + 1), FRAME_MS);
+}
+
+async function load() {
+  try {
+    statusEl.textContent = "";
+    const res = await fetch(API_URL, { cache:"no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    host = data.host;
+    frames = (data.radar && data.radar.past) || [];
+    if (!frames.length) throw new Error("no frames");
+    // ล้างเลเยอร์เก่าที่ไม่อยู่ในชุดใหม่
+    const keep = new Set(frames.map(f => f.path));
+    for (const p in layers) if (!keep.has(p)) { map.removeLayer(layers[p]); delete layers[p]; }
+    current = -1;
+    slider.max = frames.length - 1;
+    show(frames.length - 1); // เริ่มที่ภาพล่าสุด
+  } catch (e) {
+    timeEl.textContent = "โหลดข้อมูลไม่สำเร็จ";
+    statusEl.textContent = "ลองรีเฟรชหน้าอีกครั้งในอีกสักครู่นะคะ";
+  }
+}
+
+// ===== ปุ่มต่าง ๆ =====
+playBtn.onclick = play;
+$("prev").onclick = () => { stop(); show(current - 1); };
+$("next").onclick = () => { stop(); show(current + 1); };
+slider.oninput = () => { stop(); show(+slider.value); };
+$("me").onclick = () => {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(
+    p => { const ll = [p.coords.latitude, p.coords.longitude];
+           map.setView(ll, 8); L.circleMarker(ll, { radius:7, color:"#ef4444", fillOpacity:.9 }).addTo(map); },
+    () => { statusEl.textContent = "ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง"; }
+  );
+};
+
+load();
+setInterval(() => { if (!timer) load(); }, REFRESH_MS);
+</script>
+</body>
+</html>
